@@ -5,6 +5,7 @@ TARGET = codexion
 OBJ = $(SRC:.c=.o)
 
 run: $(TARGET)
+	clear
 	./$(TARGET)
 
 all: $(TARGET)
