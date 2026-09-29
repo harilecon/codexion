@@ -44,10 +44,11 @@ int ft_isdigit(char *s)
 
 int int_validator(char* s)
 {
-	if (ft_isdigit(s))
-	{
-		if (ft_strcmp("2147483647", s) >= 0)
-			return 1;
-	}
+	if (
+		ft_isdigit(s) && 
+		(ft_strlen(s) <= 10) && 
+		(ft_strcmp("2147483647", s) >= 0)
+	)
+		return 1;
 	return -1;
 }

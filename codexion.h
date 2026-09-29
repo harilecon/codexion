@@ -6,9 +6,10 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/27 18:54:17 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/09/27 19:44:38 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/09/29 18:34:35 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 int	ft_strcmp(char* s1, char* s2);
+int ft_strlen(char* s);
 int int_validator(char* s);

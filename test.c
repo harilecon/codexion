@@ -3,16 +3,14 @@
 #include <string.h>
 #include "codexion.h"
 
+
 int main(void)
 {
-	char* s = "18446744073709551616";
-	if (int_validator(s) > 0)
-	{
-		printf("%d\n", atoi(s));
-	}
-	else
-	{
-		printf("error\n");
-	}
+	char* s = "2146997890";
+	// printf("%d\n", strlen("2147483647"));
+	// printf("%d\n", ft_strlen("2147483647"));
+
+	printf("%d\n", int_validator(s));
+
 	return 0;
 }
