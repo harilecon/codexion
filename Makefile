@@ -2,11 +2,12 @@ CC = cc
 CFLAGS = -g
 SRC = test.c strcmp.c
 TARGET = codexion
+ARGS ?=
 OBJ = $(SRC:.c=.o)
 
 run: $(TARGET)
 	clear
-	./$(TARGET)
+	./$(TARGET) $(ARGS)
 
 all: $(TARGET)
 
