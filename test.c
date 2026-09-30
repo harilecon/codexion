@@ -61,18 +61,19 @@ int main(int argc, char **argv)
 	InputConfig *config;
 
 	config = validate_input(argc, argv);
-		// if (config == NULL)
-		// 	printf("error\n");
-		// 	return -1;
-	
-	printf("%s\n", config->number_of_coders);
-	printf("%s\n", config->time_to_burnout);
-	printf("%s\n", config->time_to_compile);
-	printf("%s\n", config->time_to_debug);
-	printf("%s\n", config->time_to_refactor);
-	printf("%s\n", config->number_of_compiles_required);
-	printf("%s\n", config->dongle_cooldown);
-	printf("%s\n", config->scheduler);
+	if (config == NULL)
+	{
+		printf("error\n");
+		return 0;
+	}
+	printf("number_of_coders = %d\n", config->number_of_coders);
+	printf("time_to_burnout = %d\n", config->time_to_burnout);
+	printf("time_to_compile = %d\n", config->time_to_compile);
+	printf("time_to_debug = %d\n", config->time_to_debug);
+	printf("time_to_refactor = %d\n", config->time_to_refactor);
+	printf("number_of_compiles_required = %d\n", config->number_of_compiles_required);
+	printf("dongle_cooldown = %d\n", config->dongle_cooldown);
+	printf("scheduler = %s\n", config->scheduler);
 
 	free(config);
 	return 0;
