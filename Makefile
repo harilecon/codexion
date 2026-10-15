@@ -1,6 +1,6 @@
 CC = cc
 CFLAGS = -g
-SRC = test.c strcmp.c
+SRC = main.c strcmp.c
 TARGET = codexion
 ARGS ?=
 OBJ = $(SRC:.c=.o)

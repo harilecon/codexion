@@ -1,78 +1,80 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   main.c                                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/09/27 15:01:14 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/09/27 19:10:09 by tsitoand         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
-#include <stdlib.h>
-#include <unistd.h>
-#include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "codexion.h"
 
 
-
-typedef struct{
-	int		number_of_coders;
-	int		time_to_burnout;
-	int		time_to_compile;
-	int		time_to_debug;
-	int		time_to_refactor;
-	int		number_of_compiles_required;
-	int		dongle_cooldown;
-	char*	scheduler;
-	
-}  Data;
-
-
-Data* parcing(int argc, char** argv)
+InputConfig *validate_input(int argc, char **argv)
 {
-	Data*	data;
+	int			i;
+	int			*value[8];
+	char 		*s;
+	InputConfig	*config;
 
-	printf("%d\n",ft_strcmp("2147483647", 0));
-	return NULL;
+
+	config = malloc(sizeof(InputConfig));
+	if (!config)
+		return NULL;
+		
+	value[0] = &config->number_of_coders;
+	value[1] = &config->time_to_burnout;
+	value[2] = &config->time_to_compile;
+	value[3] = &config->time_to_debug;
+	value[4] = &config->time_to_refactor;
+	value[5] = &config->number_of_compiles_required;
+	value[6] = &config->dongle_cooldown;
+	s = "./codexion {number_of_coders} {time_to_burnout} {time_to_compile} {time_to_debug} {time_to_refactor} {number_of_compiles_required} {dongle_cooldown} [fifo | edf]";
+	i = 0;
+	if (argc != 9)
+	{
+		printf("%s\n", s);
+		free(config);
+		return NULL;
+	}
+	while (i < 7)
+	{
+		if (int_validator(argv[i+1]) > 0)
+			*value[i] = atoi(argv[i + 1]);
+		else
+		{
+			free(config);
+			return NULL;
+		}
+		i++;
+	}
+	
+	if (ft_strcmp(argv[8], "fifo") == 0)
+		config->scheduler = "fifo";
+	else if (ft_strcmp(argv[8], "edf") == 0)
+		config->scheduler = "edf";
+	else
+	{
+		free(config);
+		return NULL;
+	}
+
+	return config;
 }
 
-
-
-	
-	
-	// data->dongle_cooldown = 0;
-	// data->number_of_coders = 0;
-	// data->scheduler = "harimino";
-	// data->time_to_burnout = 0;
-	// data->time_to_compile = 0;
-	// data->time_to_debug = 0;
-	// data->time_to_burnout = 0;
-	// data->number_of_compiles_required = 0;
-// }
-
-
-int	main(int argc, char **argv)
+int main(int argc, char **argv)
 {
-	Data* data;
-	
-	data = parcing(argc, argv);
-	if (data == NULL)
+	InputConfig *config;
+
+	config = validate_input(argc, argv);
+	if (config == NULL)
 	{
-		write(1, "Parameter is not ok\n", 20);
-		return (-1);
+		printf("error\n");
+		return 0;
 	}
-	write(1, "ok\n", 3);
-	printf("time to refactor %d\n", data->time_to_refactor);
-	printf("time debug %d\n", data->time_to_debug);
-	printf("burnout %d\n", data->time_to_burnout);
-	printf("number of coder %d\n",data->number_of_coders);
-	printf("cooldown %d\n", data->dongle_cooldown);
-	printf("max compile %d\n", data->time_to_compile);
-	printf("name %s\n", data->scheduler);
-	free(data);
-		
-	return (0);
+	printf("number_of_coders = %d\n", config->number_of_coders);
+	printf("time_to_burnout = %d\n", config->time_to_burnout);
+	printf("time_to_compile = %d\n", config->time_to_compile);
+	printf("time_to_debug = %d\n", config->time_to_debug);
+	printf("time_to_refactor = %d\n", config->time_to_refactor);
+	printf("number_of_compiles_required = %d\n", config->number_of_compiles_required);
+	printf("dongle_cooldown = %d\n", config->dongle_cooldown);
+	printf("scheduler = %s\n", config->scheduler);
+
+	free(config);
+	return 0;
 }
