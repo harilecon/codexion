@@ -6,9 +6,11 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/27 18:54:17 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/09/29 19:11:28 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/10/19 17:35:36 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include <pthread.h>
 
 int	ft_strcmp(char* s1, char* s2);
 int ft_strlen(char* s);
@@ -25,3 +27,18 @@ typedef struct
 	int		dongle_cooldown;
 	char*	scheduler;
 }    InputConfig;
+
+
+typedef struct s_dongle
+{
+    pthread_mutex_t mutex;
+    long            last_release_ms;
+} 				t_dongle;
+
+
+
+typedef struct
+{
+	int id;
+	InputConfig *data;
+}		data;
