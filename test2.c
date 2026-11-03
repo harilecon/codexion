@@ -28,10 +28,10 @@ typedef struct{
 	int		dongle_cooldown;
 	char*	scheduler;
 	
-}  Data;
+}		Data;
 
 
-Data* parcing(int argc, char** argv)
+Data*	parcing(int argc, char** argv)
 {
 	Data*	data;
 

@@ -26,19 +26,13 @@ typedef struct
 	int		number_of_compiles_required;
 	int		dongle_cooldown;
 	char*	scheduler;
-}    InputConfig;
-
-
-typedef struct s_dongle
-{
-    pthread_mutex_t mutex;
-    long            last_release_ms;
-} 				t_dongle;
-
+}    t_input_config;
 
 
 typedef struct
 {
-	int id;
-	InputConfig *data;
-}		data;
+	unsigned	int		id;
+	unsigned long long	start_time;
+	unsigned	int		turn;
+	pthread_mutex_t		key;
+}	t_data;

@@ -4,15 +4,15 @@
 #include "codexion.h"
 
 
-InputConfig *validate_input(int argc, char **argv)
+t_input_config *validate_input(int argc, char **argv)
 {
 	int			i;
 	int			*value[8];
 	char 		*s;
-	InputConfig	*config;
+	t_input_config	*config;
 
 
-	config = malloc(sizeof(InputConfig));
+	config = malloc(sizeof(t_input_config));
 	if (!config)
 		return NULL;
 		
@@ -58,7 +58,7 @@ InputConfig *validate_input(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
-	InputConfig *config;
+	t_input_config *config;
 
 	config = validate_input(argc, argv);
 	if (config == NULL)
