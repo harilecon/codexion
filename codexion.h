@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/27 18:54:17 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/10/19 17:35:36 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/04 10:16:29 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@ typedef struct
 	int		time_to_refactor;
 	int		number_of_compiles_required;
 	int		dongle_cooldown;
+	int		all_is_ok;
 	char*	scheduler;
 }    t_input_config;
 
@@ -35,4 +36,8 @@ typedef struct
 	unsigned long long	start_time;
 	unsigned	int		turn;
 	pthread_mutex_t		key;
+	struct timespec		time_now;
 }	t_data;
+
+void ft_routine(t_input_config *config, t_data *data);
+t_data *initiat_data(t_data *data);

@@ -1,6 +1,6 @@
 CC = cc
 CFLAGS = -g
-SRC = main.c strcmp.c
+SRC = main.c strcmp.c routine.c
 TARGET = codexion
 ARGS ?=
 OBJ = $(SRC:.c=.o)
@@ -10,6 +10,9 @@ run: $(TARGET)
 	./$(TARGET) $(ARGS)
 
 all: $(TARGET)
+
+install: $(TARGET)
+
 
 $(TARGET): $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $^
