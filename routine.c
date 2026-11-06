@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/04 08:26:35 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/04 15:40:33 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/06 14:32:17 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -117,32 +117,39 @@ t_data	*initiat_data(t_data *data)
 	return data;
 }
 
-void ft_sleep(t_input_config *config, t_data *data, int duration)
+void ft_sleep(t_input_config *config, t_data *data, int duration) //duration in millisecond
+/*
+1 millisecond = 1/1000 seconde
+1 millisecond = 100 usecond
+1 millisecond = 100_000 usecond
+1 second = 1_000_000_000 nanosecond
+*/
 {
 	unsigned long long	now_nanosecond;
 	unsigned long long dif;
+	unsigned long long test;
+	unsigned long long time_goal;
+	
+	
 	clock_gettime(CLOCK_MONOTONIC, &data->time_now);
-	now_nanosecond =duration* 1000000000ULL + (unsigned long long)data->time_now.tv_sec * 1000000000ULL + (unsigned long long)data->time_now.tv_nsec;
+	// 1_000_000_000_ULL
+	now_nanosecond =duration*1000000000ULL + (unsigned long long)data->time_now.tv_sec * 1000000000ULL + (unsigned long long)data->time_now.tv_nsec;
 	
-	// printf("now: %llu\n", now_nanosecond);
-	// printf("before: %llu\n", data->start_time);
-	dif = (now_nanosecond - data->start_time);
-	// printf("diference nano: %llu\n", dif);
-	// printf("diference micro: %llu\n", dif/1000000000);
-	// printf("%d\n\n\n\n", duration);
-	// int i = 0;
-	// while (i < 50)
+	//              1000000000ULL
+	test = duration*1000ULL; // => 200 milliscond => sleep 2_000_000 => 200_000_000 nanosecond
+
+	// time_goal = now_nanosecond + duration*1000000000ULL;
+
+	// while(test > 0)
 	// {
-	// printf("difference: %llu\n", dif);
-	// printf("duration: %llu\n", duration *1000000000LL);
-	
-	// printf("other diff: %llu\n", dif - duration*1000000000LL);
-	// printf("other diff: %llu\n", dif - duration*1000000000);
-	while((duration*1000000000LL + data->start_time ) - now_nanosecond < 50)
-	{
-		usleep(50*1000);
-		clock_gettime(CLOCK_MONOTONIC, &data->time_now);
-		now_nanosecond = (unsigned long long)data->time_now.tv_sec * 1000000000ULL + (unsigned long long)data->time_now.tv_nsec;
-		// i++;
-	}
+	// 	usleep(200*1000); // sleep en microsecond 
+	// 	clock_gettime(CLOCK_MONOTONIC, &data->time_now);
+	// 	now_nanosecond = (unsigned long long)data->time_now.tv_sec * 1000000000ULL + (unsigned long long)data->time_now.tv_nsec;
+		dif = time_goal - now_nanosecond;
+		printf("%llu\n", now_nanosecond/1000);
+		printf("%llu\n", test*1000);
+		
+	// }
+	// printf("%llu", test);
+	// usleep(test);
 }
