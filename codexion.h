@@ -6,15 +6,13 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/27 18:54:17 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/04 10:16:29 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/13 05:16:27 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <pthread.h>
 
-int	ft_strcmp(char* s1, char* s2);
-int ft_strlen(char* s);
-int int_validator(char* s);
+
 
 typedef struct 
 {
@@ -39,5 +37,28 @@ typedef struct
 	struct timespec		time_now;
 }	t_data;
 
-void ft_routine(t_input_config *config, t_data *data);
+
+typedef struct s_dongle
+{
+	pthread_mutex_t		lock;
+	int					id;
+	int					is_taken;
+	unsigned long long	time_to_clean;
+}			t_dongle;
+
+
+typedef struct s_args
+{
+		t_input_config *config;
+		t_data *data;
+		t_dongle *dongle;
+}				t_args;
+
+
+
+
 t_data *initiat_data(t_data *data);
+void *ft_routine(void *args);
+int	ft_strcmp(char* s1, char* s2);
+int ft_strlen(char* s);
+int int_validator(char* s);

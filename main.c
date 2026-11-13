@@ -10,12 +10,12 @@ t_input_config *validate_input(int argc, char **argv)
 	int			*value[8];
 	char 		*s;
 	t_input_config	*config;
-
-
+	
+	
 	config = malloc(sizeof(t_input_config));
 	if (!config)
-		return NULL;
-		
+	return NULL;
+	
 	value[0] = &config->number_of_coders;
 	value[1] = &config->time_to_burnout;
 	value[2] = &config->time_to_compile;
@@ -34,7 +34,7 @@ t_input_config *validate_input(int argc, char **argv)
 	while (i < 7)
 	{
 		if (int_validator(argv[i+1]) > 0)
-			*value[i] = atoi(argv[i + 1]);
+		*value[i] = atoi(argv[i + 1]);
 		else
 		{
 			free(config);
@@ -44,9 +44,9 @@ t_input_config *validate_input(int argc, char **argv)
 	}
 	
 	if (ft_strcmp(argv[8], "fifo") == 0)
-		config->scheduler = "fifo";
+	config->scheduler = "fifo";
 	else if (ft_strcmp(argv[8], "edf") == 0)
-		config->scheduler = "edf";
+	config->scheduler = "edf";
 	else
 	{
 		free(config);
@@ -56,10 +56,11 @@ t_input_config *validate_input(int argc, char **argv)
 	return config;
 }
 
+
 int main(int argc, char **argv)
 {
 	t_input_config *config;
-
+	
 	config = validate_input(argc, argv);
 	if (config == NULL)
 	{
@@ -70,8 +71,70 @@ int main(int argc, char **argv)
 	t_data data;
 
 	initiat_data(&data);
-	ft_routine(config, &data);
 
+
+
+	
+	pthread_t *coder;
+	t_dongle *dongle;
+	t_args  args;
+	int			i;
+
+
+	args.config = config;
+	args.data = &data;
+	
+	i = 0;
+	coder = NULL;
+	dongle = NULL;
+	
+	dongle = malloc( sizeof(t_dongle) * config->number_of_coders);
+	coder = malloc( sizeof(pthread_t) * config->number_of_coders);
+	args.dongle = dongle;
+	
+	if (!coder || !dongle)
+	{
+		printf("error creating coder or dongle\n");
+		return (-1);
+	}
+	while (i < config->number_of_coders)
+	{
+		dongle[i].id = i;
+		dongle[i].is_taken = 0;
+		dongle[i].time_to_clean = 0ULL;
+		// pthread_mutex_init(&(args.dongle[i]).lock, NULL);
+		// pthread_mutex_init(&args.dongle[i].lock, NULL);
+
+
+
+	// printf("dongle       = %p\n", (void *)dongle);
+	// printf("args.dongle  = %p\n", (void *)args.dongle);
+
+	// return (0);
+
+		pthread_mutex_init(&args.dongle[i].lock, NULL);
+		i++;
+	}
+	
+
+	i = 0;
+	while (i < config->number_of_coders)
+	{
+		data.id = i;
+		pthread_create(&coder[i], NULL, ft_routine, &args);
+		pthread_join(coder[i], NULL);
+		i++;
+	}
+
+
+	i = 0;
+	while (i < config->number_of_coders)
+	{
+		pthread_mutex_destroy(&dongle[i].lock);
+		i++;
+	}
+	free(dongle);
+	free(coder);
 	free(config);
 	return 0;
 }

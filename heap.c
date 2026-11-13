@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 11:07:28 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/07 13:21:53 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/09 14:43:44 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,7 +82,7 @@ struct data_t *get_n_element(int n, struct data_t *node)
 	if (n == 0)
 	{
 		
-		return
+		return;
 	} 
 	while(node)
 	{

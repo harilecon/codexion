@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/04 08:26:35 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/06 14:32:17 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/13 05:18:39 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,37 @@
 #include "codexion.h"
 
 void ft_sleep(t_input_config *config, t_data *data, int duration);
+
+
+void take_dongle(t_args *argument, int id)
+{
+	unsigned long long time;
+	clock_gettime(CLOCK_MONOTONIC, &argument->data->time_now);
+	time = (unsigned long long)argument->data->time_now.tv_sec * 1000000000ULL + (unsigned long long)argument->data->time_now.tv_nsec;
+	
+
+	pthread_mutex_lock((&argument->dongle[id].lock));
+	printf("%llu %d has taken a dongle\n", 0LLU, id);
+
+	if (id < argument->config->number_of_coders - 1) 
+		pthread_mutex_lock(&argument->dongle[id+1].lock);
+	else
+		pthread_mutex_lock(&argument->dongle[0].lock);
+
+}
+
+void release_dongle(t_args *argument, int id)
+{
+
+	pthread_mutex_unlock(&argument->dongle[id].lock);
+
+	if (id < argument->config->number_of_coders - 1) 
+		pthread_mutex_lock(&argument->dongle[id+1].lock);
+	else
+		pthread_mutex_unlock(&argument->dongle[0].lock);
+
+}
+
 
 
 void	compile(t_input_config *config, t_data *data)
@@ -26,8 +57,8 @@ void	compile(t_input_config *config, t_data *data)
 	time_to_compile -= data->start_time;
 	printf("%llu %u is compiling\n",time_to_compile/1000000ULL, data->id);
 	
-	// usleep(config->time_to_compile * 1000);
-	ft_sleep(config, data, config->time_to_compile);
+	usleep(config->time_to_compile * 1000);
+	// ft_sleep(config, data, config->time_to_compile);
 }
 
 
@@ -40,8 +71,8 @@ void	debug(t_input_config *config, t_data *data)
 	time_to_debug -= data->start_time;
 	
 	printf("%llu %u is debugging\n",time_to_debug/1000000ULL, data->id);
-	// usleep(config->time_to_debug * 1000);
-	ft_sleep(config, data, config->time_to_debug);
+	usleep(config->time_to_debug * 1000);
+	// ft_sleep(config, data, config->time_to_debug);
 }
 
 
@@ -54,8 +85,8 @@ void	refactor(t_input_config *config, t_data *data)
 	time_to_refactor -= data->start_time;
 	
 	printf("%llu %u is refactoring\n",time_to_refactor/1000000ULL, data->id);
-	// usleep(config->time_to_refactor * 1000);
-	ft_sleep(config, data, config->time_to_refactor);
+	usleep(config->time_to_refactor * 1000);
+	// ft_sleep(config, data, config->time_to_refactor);
 }
 
 
@@ -72,34 +103,42 @@ void ft_burnout(t_input_config *config, t_data *data)
 }
 
 
-void	ft_routine(t_input_config *config, t_data *data)
+void	*ft_routine(void *args)
 {
+	t_args 	*argument = (t_args *)args;
+	t_input_config *config;
+	t_data *data;
 	int	i;
 	
+	config = argument->config;
+	data = argument->data;
 	i = 0;
 	
 	while (i < config->number_of_compiles_required)
-	{ 
+	{
+		take_dongle(args, i);
 		compile(config, data);
 		if (!config->all_is_ok)
 		{
 			ft_burnout(config, data);
-			return;
+			return (NULL);
 		}
+		release_dongle(args, i);
 		debug(config, data);
 		if (!config->all_is_ok)
 		{
 			ft_burnout(config, data);
-			return;
+			return (NULL);
 		}
 		refactor(config, data);
 		if (!config->all_is_ok)
 		{
 			ft_burnout(config, data);
-			return;
+			return (NULL);
 		}
 		i++;
 	}
+	return (NULL);
 }
 
 
