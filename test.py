@@ -1,28 +1,11 @@
-import threading
-import time
+d = [0,1,2,3,4,5,6,7,8,9]
 
-def crawl(link, delay=3):
-    print(f"crawl started for {link}")
-    time.sleep(delay)  # Blocking I/O (simulating a network request)
-    print(f"crawl ended for {link}")
+for i in d:
+	if (i%2):
+		print(i)
 
-links = [
-    "https://python.org",
-    "https://docs.python.org",
-    "https://peps.python.org",
-]
+print()
 
-# Start threads for each link
-threads = []
-for link in links:
-    # Using `args` to pass positional arguments and `kwargs` for keyword arguments
-    t = threading.Thread(target=crawl, args=(link,), kwargs={"delay": 2})
-    threads.append(t)
-
-# Start each thread
-for t in threads:
-    t.start()
-
-# Wait for all threads to finish
-for t in threads:
-    t.join()
+for i in d:
+	if not (i%2):
+		print(i)

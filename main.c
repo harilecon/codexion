@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "codexion.h"
+#include <unistd.h>
 
 
 t_input_config *validate_input(int argc, char **argv)
@@ -111,16 +112,18 @@ int main(int argc, char **argv)
 	// printf("args.dongle  = %p\n", (void *)args.dongle);
 
 	// return (0);
-
+		
 		pthread_mutex_init(&args.dongle[i].lock, NULL);
 		i++;
 	}
-	
-
+	t_heap	*sched;
+	 sched = NULL;
 	i = 0;
+
 	while (i < config->number_of_coders)
 	{
 		data.id = i;
+		append_node(&sched, create_node(i));
 		pthread_create(&coder[i], NULL, ft_routine, &args);
 		pthread_join(coder[i], NULL);
 		i++;
@@ -133,6 +136,7 @@ int main(int argc, char **argv)
 		pthread_mutex_destroy(&dongle[i].lock);
 		i++;
 	}
+	free_heap(sched);
 	free(dongle);
 	free(coder);
 	free(config);

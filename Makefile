@@ -1,6 +1,6 @@
 CC = cc
 CFLAGS = -g -pthread
-SRC = main.c strcmp.c routine.c
+SRC = main.c strcmp.c routine.c utils.c
 TARGET = codexion
 ARGS ?=
 OBJ = $(SRC:.c=.o)

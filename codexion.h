@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/27 18:54:17 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/13 05:16:27 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/16 08:45:26 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,14 @@ typedef struct s_args
 		t_input_config *config;
 		t_data *data;
 		t_dongle *dongle;
+		int		id;
 }				t_args;
+
+typedef struct s_heap
+{
+	struct s_heap	*next;
+	int				id;
+}				t_heap;
 
 
 
@@ -62,3 +69,9 @@ void *ft_routine(void *args);
 int	ft_strcmp(char* s1, char* s2);
 int ft_strlen(char* s);
 int int_validator(char* s);
+t_heap *create_node(int id);
+void print_heap(t_heap *heap);
+void free_heap(t_heap *heap);
+void append_node(t_heap **node, t_heap *new);
+void rotate(t_heap **heap);
+t_heap	*take_n_em_element(int n, t_heap **heap);
