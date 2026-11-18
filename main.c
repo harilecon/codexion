@@ -69,32 +69,32 @@ int main(int argc, char **argv)
 		return 0;
 	}
 
-	t_data data;
-
-	initiat_data(&data);
-
-	
+	t_data *data;
 	pthread_t *coder;
 	pthread_t sheduler;
 	t_dongle *dongle;
-	t_args  args;
+	t_args *thread_args;
 	int			i;
 
-
-	args.config = config;
-	args.data = &data;
-	
 	i = 0;
 	coder = NULL;
 	dongle = NULL;
-	
-	dongle = malloc( sizeof(t_dongle) * config->number_of_coders);
-	coder = malloc( sizeof(pthread_t) * config->number_of_coders);
-	args.dongle = dongle;
-	
-	if (!coder || !dongle)
+	data = NULL;
+	thread_args = NULL;
+
+	dongle = malloc(sizeof(t_dongle) * config->number_of_coders);
+	coder = malloc(sizeof(pthread_t) * config->number_of_coders);
+	data = malloc(sizeof(t_data) * config->number_of_coders);
+	thread_args = malloc(sizeof(t_args) * config->number_of_coders);
+
+	if (!coder || !dongle || !data || !thread_args)
 	{
 		printf("error creating coder or dongle\n");
+		free(dongle);
+		free(coder);
+		free(data);
+		free(thread_args);
+		free(config);
 		return (-1);
 	}
 	while (i < config->number_of_coders)
@@ -103,7 +103,13 @@ int main(int argc, char **argv)
 		dongle[i].is_taken = 0;
 		dongle[i].time_to_clean = 0ULL;
 
-		pthread_mutex_init(&args.dongle[i].lock, NULL);
+		pthread_mutex_init(&dongle[i].lock, NULL);
+		initiat_data(&data[i]);
+		data[i].id = i;
+		thread_args[i].config = config;
+		thread_args[i].data = &data[i];
+		thread_args[i].dongle = dongle;
+		thread_args[i].id = i;
 		i++;
 	}
 
@@ -115,18 +121,17 @@ int main(int argc, char **argv)
 
 	while (i < config->number_of_coders)
 	{
-		data.id = i;
-		append_node(&schead, create_node(i));
-		args.head_node = schead;
+		t_heap *node;
 
-		// printf("another test0 %p\n", args.head_node);
-		// printf("another test1 %p\n", sched);
-
-		pthread_create(&coder[i], NULL, ft_routine, &args);
-		// pthread_join(coder[i], NULL);
+		node = create_node(i);
+		append_node(&schead, node);
+		thread_args[i].head_node = node;
+		if (pthread_create(&coder[i], NULL, ft_routine, &thread_args[i]) != 0)
+		{
+			printf("error creating coder %d\n", i);
+			config->all_is_ok = 0;
+		}
 		i++;
-		// printf("\033[0;32mthread %d created succesfully\033[0m\n", i);
-
 	}
 	// printf("\033[0;31m#alert : finish creation\033[0m\n");
 	// print_heap(sched);
@@ -145,9 +150,17 @@ int main(int argc, char **argv)
 		pthread_mutex_destroy(&dongle[i].lock);
 		i++;
 	}
+	i = 0;
+	while (i < config->number_of_coders)
+	{
+		pthread_mutex_destroy(&data[i].key);
+		i++;
+	}
 	free_heap(schead);
 	free(dongle);
 	free(coder);
+	free(data);
+	free(thread_args);
 	free(config);
 	return 0;
 }

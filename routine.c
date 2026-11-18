@@ -20,38 +20,57 @@ void ft_sleep(t_input_config *config, t_data *data, int duration);
 void take_dongle(t_args *argument, int id)
 {
 	unsigned long long time;
-	clock_gettime(CLOCK_MONOTONIC, &argument->data->time_now);
-	time = (unsigned long long)argument->data->time_now.tv_sec * 1000000000ULL + (unsigned long long)argument->data->time_now.tv_nsec;
+	int second;
+	int first_lock;
+	int second_lock;
 
-	pthread_mutex_lock((&argument->dongle[id].lock));
-	printf("%llu %d has taken a dongle\n",((time - argument->data->start_time)/1000000), id);
-
-	clock_gettime(CLOCK_MONOTONIC, &argument->data->time_now);
-	time = (unsigned long long)argument->data->time_now.tv_sec * 1000000000ULL + (unsigned long long)argument->data->time_now.tv_nsec;
-	
-	if (id < argument->config->number_of_coders - 1)
+	second = 0;
+	if (argument->config->number_of_coders > 1)
+		second = (id + 1) % argument->config->number_of_coders;
+	first_lock = id;
+	second_lock = second;
+	if (second_lock < first_lock)
 	{
-		pthread_mutex_lock(&argument->dongle[id+1].lock);
-		printf("%llu %d has taken a dongle\n", ((time - argument->data->start_time)/1000000), id);
+		first_lock = second;
+		second_lock = id;
 	}
-	else
+	pthread_mutex_lock(&argument->dongle[first_lock].lock);
+	clock_gettime(CLOCK_MONOTONIC, &argument->data->time_now);
+	time = (unsigned long long)argument->data->time_now.tv_sec * 1000000000ULL
+		+ (unsigned long long)argument->data->time_now.tv_nsec;
+	printf("%llu %d has taken a dongle\n",
+		(time - argument->data->start_time) / 1000000, id);
+
+	if (argument->config->number_of_coders > 1)
 	{
-		pthread_mutex_lock(&argument->dongle[0].lock);
-		printf("%llu %d has taken a dongle\n", ((time - argument->data->start_time)/1000000), id);
+		pthread_mutex_lock(&argument->dongle[second_lock].lock);
+		clock_gettime(CLOCK_MONOTONIC, &argument->data->time_now);
+		time = (unsigned long long)argument->data->time_now.tv_sec * 1000000000ULL
+			+ (unsigned long long)argument->data->time_now.tv_nsec;
+		printf("%llu %d has taken a dongle\n",
+			(time - argument->data->start_time) / 1000000, id);
 	}
 }
 
 void release_dongle(t_args *argument, int id)
 {
-	pthread_mutex_unlock(&argument->dongle[id].lock);
-	if (id < argument->config->number_of_coders - 1)
+	int second;
+	int first_lock;
+	int second_lock;
+
+	second = 0;
+	if (argument->config->number_of_coders > 1)
+		second = (id + 1) % argument->config->number_of_coders;
+	first_lock = id;
+	second_lock = second;
+	if (second_lock < first_lock)
 	{
-		pthread_mutex_unlock(&argument->dongle[id+1].lock);
+		first_lock = second;
+		second_lock = id;
 	}
-	else
-	{
-		pthread_mutex_unlock(&argument->dongle[0].lock);
-	}
+	pthread_mutex_unlock(&argument->dongle[second_lock].lock);
+	if (argument->config->number_of_coders > 1)
+		pthread_mutex_unlock(&argument->dongle[first_lock].lock);
 }
 
 
@@ -115,16 +134,17 @@ void	*ft_routine(void *args)
 	int		id;
 	int	i;
 
-	clock_gettime(CLOCK_MONOTONIC, &time_now);
-	argument->head_node->start_count_nano = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+	// clock_gettime(CLOCK_MONOTONIC, &time_now);
+	// argument->head_node->start_count_nano = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 
 
-	id = argument->data->id;
+	id = argument->id;
 
 	i = 0;
 	
 	config = argument->config;
 	data = argument->data;
+	data->id = id;
 	// i = 0;
 
 	while (i < config->number_of_compiles_required)
@@ -138,8 +158,8 @@ void	*ft_routine(void *args)
 		}
 		release_dongle(args, id);
 
-		clock_gettime(CLOCK_MONOTONIC, &time_now);
-		argument->head_node->start_count_nano = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+		// clock_gettime(CLOCK_MONOTONIC, &time_now);
+		// argument->head_node->start_count_nano = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 
 		debug(config, data);
 		if (!config->all_is_ok)
@@ -203,36 +223,6 @@ void ft_sleep(t_input_config *config, t_data *data, int duration)
 }
 
 
-
-// void ft_sleep(t_input_config *config, t_data *data, int duration)
-// {
-// 	unsigned long long	now_nanosecond;
-// 	unsigned long long	time_goal;
-// 	unsigned long long	remaining;
-	
-	
-// 	clock_gettime(CLOCK_MONOTONIC, &data->time_now);
-
-// 	now_nanosecond =(unsigned long long)data->time_now.tv_sec * 1000000000ULL + (unsigned long long)data->time_now.tv_nsec;
-// 	time_goal = now_nanosecond + duration*1000000;
-
-// 	while (now_nanosecond < time_goal)
-// 	{
-// 		if (!config)
-// 			break;
-// 		remaining = time_goal - now_nanosecond;
-// 		if (remaining > 2000000ULL)
-//             usleep(1000);
-//         else if (remaining > 100000ULL)
-//             usleep(remaining / 1000ULL - 50);
-//         else
-//             usleep(1);
-// 		clock_gettime(CLOCK_MONOTONIC, &data->time_now);
-// 		now_nanosecond =(unsigned long long)data->time_now.tv_sec * 1000000000ULL + (unsigned long long)data->time_now.tv_nsec;
-// 	}
-// }
-
-
 void *sheduler_routine(void *args)
 {
 	t_args *parameter;
@@ -242,11 +232,7 @@ void *sheduler_routine(void *args)
 	{
 	if (!parameter->head_node)
 		usleep(1000);
-	// else
-	// 	while (parameter->head_node)
-	// 	{
-			
-	// 	}
+
 	if (!parameter->config->all_is_ok)
 		break;
 	}

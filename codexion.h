@@ -77,5 +77,6 @@ void print_heap(t_heap *heap);
 void free_heap(t_heap *heap);
 void append_node(t_heap **node, t_heap *new);
 void rotate(t_heap **heap);
+t_heap *pop_front(t_heap **heap);
 t_heap	*take_n_em_element(int n, t_heap **heap);
 void *sheduler_routine(void *args);

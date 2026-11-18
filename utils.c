@@ -89,60 +89,57 @@ void append_node(t_heap **node, t_heap *new)
 
 void rotate(t_heap **heap)
 {
-	t_heap *curent;
 	t_heap *first;
-	t_heap *witness;
-	int		i;
+	t_heap *last;
 
-	if (!*heap)
+	if (!heap || !*heap || !(*heap)->next)
 		return;
-	i = 0;
-	curent = *heap;
 	first = *heap;
-	witness = first->next;
-
-	while(curent->next)
-	{
-		i++;
-		curent = curent->next;
-	}
-	if (i == 0)
-		return;
-	curent->next = first;
+	last = first;
+	while (last->next)
+		last = last->next;
+	*heap = first->next;
 	first->next = NULL;
-	*heap = witness;
+	last->next = first;
+}
+
+t_heap *pop_front(t_heap **heap)
+{
+	t_heap *first;
+
+	if (!heap || !*heap)
+		return (NULL);
+	first = *heap;
+	*heap = first->next;
+	first->next = NULL;
+	return (first);
 }
 
 t_heap	*take_n_em_element(int n, t_heap **heap)
 {
-	int	i;
-	t_heap	*now;
-	t_heap	*save;
-	t_heap	*tmp;
+	t_heap	*previous;
+	t_heap	*current;
+	int		i;
 
-	if (n < 1)
-		return NULL;
-	now = *heap;
-	save = now;
-	i = 0;
-	while(i < n -1)
+	if (!heap || !*heap || n < 1)
+		return (NULL);
+	previous = NULL;
+	current = *heap;
+	i = 1;
+	while (current && i < n)
 	{
-		now = now->next;
+		previous = current;
+		current = current->next;
 		i++;
 	}
-	if (now->next && now->next->next)
-	{
-		tmp = now->next;
-		now->next = now->next->next;
-		while (now->next)
-		{
-			now = now->next;
-		}
-		now->next = tmp;
-		tmp->next = NULL;
-		*heap = save;
-	}
-	return tmp;
+	if (!current)
+		return (NULL);
+	if (!previous)
+		*heap = current->next;
+	else
+		previous->next = current->next;
+	current->next = NULL;
+	return (current);
 }
 
 

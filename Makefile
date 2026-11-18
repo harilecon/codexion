@@ -1,5 +1,5 @@
 CC = cc
-CFLAGS = -g -pthread
+CFLAGS = -g -pthread 
 SRC = main.c strcmp.c routine.c utils.c
 TARGET = codexion
 ARGS ?=
