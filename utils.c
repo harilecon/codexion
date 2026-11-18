@@ -18,7 +18,8 @@
 
 t_heap *create_node(int id)
 {
-	t_heap *tmp;
+	t_heap			*tmp;
+	struct timespec	*time_now;
 
 	tmp = NULL;
 	tmp = malloc(sizeof(t_heap));
@@ -27,6 +28,9 @@ t_heap *create_node(int id)
 	
 	tmp->next = NULL;
 	tmp->id = id;
+	tmp->cycle_count = 0;
+	// clock_gettime(CLOCK_MONOTONIC, time_now);
+	// tmp->start_count_nano = (unsigned long long)time_now->tv_sec * 1000000000ULL + (unsigned long long)time_now->tv_nsec;
 
 	return (tmp);
 }

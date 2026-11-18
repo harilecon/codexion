@@ -55,7 +55,6 @@ void release_dongle(t_args *argument, int id)
 }
 
 
-
 void	compile(t_input_config *config, t_data *data)
 {
 	unsigned long long time_to_compile;
@@ -111,9 +110,14 @@ void	*ft_routine(void *args)
 {
 	t_args 	*argument = (t_args *)args;
 	t_input_config *config;
+	struct timespec	time_now;
 	t_data *data;
 	int		id;
 	int	i;
+
+	clock_gettime(CLOCK_MONOTONIC, &time_now);
+	argument->head_node->start_count_nano = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+
 
 	id = argument->data->id;
 
@@ -122,7 +126,7 @@ void	*ft_routine(void *args)
 	config = argument->config;
 	data = argument->data;
 	// i = 0;
-	
+
 	while (i < config->number_of_compiles_required)
 	{
 		take_dongle(args, id);
@@ -133,6 +137,10 @@ void	*ft_routine(void *args)
 			return (NULL);
 		}
 		release_dongle(args, id);
+
+		clock_gettime(CLOCK_MONOTONIC, &time_now);
+		argument->head_node->start_count_nano = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+
 		debug(config, data);
 		if (!config->all_is_ok)
 		{
@@ -145,6 +153,7 @@ void	*ft_routine(void *args)
 			ft_burnout(config, data);
 			return (NULL);
 		}
+		argument->head_node->cycle_count += 1;
 		i++;
 	}
 	return (NULL);
@@ -190,5 +199,55 @@ void ft_sleep(t_input_config *config, t_data *data, int duration)
             usleep(1);
 		clock_gettime(CLOCK_MONOTONIC, &data->time_now);
 		now_nanosecond =(unsigned long long)data->time_now.tv_sec * 1000000000ULL + (unsigned long long)data->time_now.tv_nsec;
+	}
+}
+
+
+
+// void ft_sleep(t_input_config *config, t_data *data, int duration)
+// {
+// 	unsigned long long	now_nanosecond;
+// 	unsigned long long	time_goal;
+// 	unsigned long long	remaining;
+	
+	
+// 	clock_gettime(CLOCK_MONOTONIC, &data->time_now);
+
+// 	now_nanosecond =(unsigned long long)data->time_now.tv_sec * 1000000000ULL + (unsigned long long)data->time_now.tv_nsec;
+// 	time_goal = now_nanosecond + duration*1000000;
+
+// 	while (now_nanosecond < time_goal)
+// 	{
+// 		if (!config)
+// 			break;
+// 		remaining = time_goal - now_nanosecond;
+// 		if (remaining > 2000000ULL)
+//             usleep(1000);
+//         else if (remaining > 100000ULL)
+//             usleep(remaining / 1000ULL - 50);
+//         else
+//             usleep(1);
+// 		clock_gettime(CLOCK_MONOTONIC, &data->time_now);
+// 		now_nanosecond =(unsigned long long)data->time_now.tv_sec * 1000000000ULL + (unsigned long long)data->time_now.tv_nsec;
+// 	}
+// }
+
+
+void *sheduler_routine(void *args)
+{
+	t_args *parameter;
+
+	parameter = (t_args *)args;
+	while (1)
+	{
+	if (!parameter->head_node)
+		usleep(1000);
+	// else
+	// 	while (parameter->head_node)
+	// 	{
+			
+	// 	}
+	if (!parameter->config->all_is_ok)
+		break;
 	}
 }

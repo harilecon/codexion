@@ -43,7 +43,7 @@ t_input_config *validate_input(int argc, char **argv)
 		}
 		i++;
 	}
-	
+
 	if (ft_strcmp(argv[8], "fifo") == 0)
 	config->scheduler = "fifo";
 	else if (ft_strcmp(argv[8], "edf") == 0)
@@ -60,7 +60,7 @@ t_input_config *validate_input(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
-	t_input_config *config;
+	t_input_config	*config;
 	
 	config = validate_input(argc, argv);
 	if (config == NULL)
@@ -73,10 +73,9 @@ int main(int argc, char **argv)
 
 	initiat_data(&data);
 
-
-
 	
 	pthread_t *coder;
+	pthread_t sheduler;
 	t_dongle *dongle;
 	t_args  args;
 	int			i;
@@ -103,31 +102,41 @@ int main(int argc, char **argv)
 		dongle[i].id = i;
 		dongle[i].is_taken = 0;
 		dongle[i].time_to_clean = 0ULL;
-		// pthread_mutex_init(&(args.dongle[i]).lock, NULL);
-		// pthread_mutex_init(&args.dongle[i].lock, NULL);
 
-
-
-	// printf("dongle       = %p\n", (void *)dongle);
-	// printf("args.dongle  = %p\n", (void *)args.dongle);
-
-	// return (0);
-		
 		pthread_mutex_init(&args.dongle[i].lock, NULL);
 		i++;
 	}
-	t_heap	*sched;
-	 sched = NULL;
+
+	t_heap	*schead;
+	schead = NULL;
 	i = 0;
+
+	// pthread_create(&sheduler, NULL, sheduler_routine, &args);
 
 	while (i < config->number_of_coders)
 	{
 		data.id = i;
-		append_node(&sched, create_node(i));
+		append_node(&schead, create_node(i));
+		args.head_node = schead;
+
+		// printf("another test0 %p\n", args.head_node);
+		// printf("another test1 %p\n", sched);
+
 		pthread_create(&coder[i], NULL, ft_routine, &args);
+		// pthread_join(coder[i], NULL);
+		i++;
+		// printf("\033[0;32mthread %d created succesfully\033[0m\n", i);
+
+	}
+	// printf("\033[0;31m#alert : finish creation\033[0m\n");
+	// print_heap(sched);
+	i = 0;
+	while (i < config->number_of_coders)
+	{
 		pthread_join(coder[i], NULL);
 		i++;
 	}
+	// pthread_join(&sheduler, NULL);
 
 
 	i = 0;
@@ -136,7 +145,7 @@ int main(int argc, char **argv)
 		pthread_mutex_destroy(&dongle[i].lock);
 		i++;
 	}
-	free_heap(sched);
+	free_heap(schead);
 	free(dongle);
 	free(coder);
 	free(config);

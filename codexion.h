@@ -11,7 +11,7 @@
 /* ************************************************************************** */
 
 #include <pthread.h>
-
+#include <time.h>
 
 
 typedef struct 
@@ -24,6 +24,7 @@ typedef struct
 	int		number_of_compiles_required;
 	int		dongle_cooldown;
 	int		all_is_ok;
+	int		is_finish;
 	char*	scheduler;
 }    t_input_config;
 
@@ -47,21 +48,23 @@ typedef struct s_dongle
 }			t_dongle;
 
 
-typedef struct s_args
-{
-		t_input_config *config;
-		t_data *data;
-		t_dongle *dongle;
-		int		id;
-}				t_args;
-
 typedef struct s_heap
 {
-	struct s_heap	*next;
-	int				id;
+	unsigned long long	*start_count_nano;
+	struct s_heap		*next;
+	int					id;
+	int					cycle_count;
 }				t_heap;
 
 
+typedef struct s_args
+{
+		t_input_config	*config;
+		t_data			*data;
+		t_dongle		*dongle;
+		int				id;
+		t_heap			*head_node;
+}				t_args;
 
 
 t_data *initiat_data(t_data *data);
@@ -75,3 +78,4 @@ void free_heap(t_heap *heap);
 void append_node(t_heap **node, t_heap *new);
 void rotate(t_heap **heap);
 t_heap	*take_n_em_element(int n, t_heap **heap);
+void *sheduler_routine(void *args);
