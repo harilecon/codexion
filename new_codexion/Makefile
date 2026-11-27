@@ -5,17 +5,19 @@ TARGET = codexion
 ARGS ?=
 OBJ = $(SRC:.c=.o)
 
-leak: all
-	valgrind ./$(TARGET) $(ARGS)
 
 
 run: $(TARGET)
 	./$(TARGET) $(ARGS)
 
+leak: all
+	valgrind ./$(TARGET) $(ARGS)
+
+
 all: $(TARGET)
 
-install: $(TARGET)
 
+install: $(TARGET)
 
 
 $(TARGET): $(OBJ)
