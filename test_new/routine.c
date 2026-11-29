@@ -122,13 +122,15 @@ void ft_refactoring(t_data *data, int id)
 void *routine(void *arg)
 {
 	int		id;
-	t_data	*data;
+	t_coderdata	*data;
 
-	data = (t_data *)arg;
-	// pthread_mutex_lock(data.)
-	id = data->tmp_id;
-	printf("hello\n");
-	printf("hello from %d  id = ", id);
+	data = (t_coderdata *)arg;
+
+	// pthread_mutex_lock(&data->lock);
+	// id = data->tmp_id;
+	// pthread_mutex_unlock(&data->lock);
+
+	printf("hello from %d  id = \n", data->id);
 
 	// ft_compiling(data, id);
 	// ft_debugging(data, id);

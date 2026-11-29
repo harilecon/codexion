@@ -38,13 +38,15 @@ typedef struct	s_config
 
 typedef struct s_coderdata
 {
-	int	id;
-	int	compile_finished;
+	int			id;
+	int			compile_finished;
+	t_config	*config;
 }				t_coderdata;
 
 
 typedef struct	s_data
 {
+	pthread_mutex_t		lock;
 	pthread_cond_t		coder_cond;
 	pthread_cond_t		sheduler_cond;
 	t_coderdata			*coder;
