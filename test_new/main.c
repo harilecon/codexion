@@ -35,7 +35,8 @@ t_data	*set_value(t_data *data)
 		pthread_mutex_init(&data->dongle[i].lock, NULL);
 		i++;
 	}
-	data->coder->config = data->config;
+	// data->coder->config = data->config;
+	data->all_is_ok = 1;
 	pthread_cond_init(&data->coder_cond, NULL);
 	pthread_mutex_init(&data->lock, NULL);
 	return (data);
@@ -64,6 +65,8 @@ int main(int argc, char **argv)
 	while (i < data.config->number_coders)
 	{
 		data.coder[i].id = i + 1;
+		data.coder[i].config = data.config;
+		// printf("%d\n",data.coder->config->compiles_required);
 		pthread_create(&thread[i], NULL, routine, &data.coder[i]);
 		i++;
 	}

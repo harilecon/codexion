@@ -13,7 +13,7 @@
 #include "codexion.h"
 
 
-void ft_sleep(t_data *data, int duration)
+void ft_sleep(t_coderdata *data, int duration)
 {
 	unsigned long long	now_nanosecond;
 	unsigned long long	time_goal;
@@ -36,7 +36,7 @@ void ft_sleep(t_data *data, int duration)
             usleep(remaining / 1000ULL - 50);
         else
             usleep(1);
-		if (data->all_is_ok == 0)
+		if (data->config->all_is_ok == 0)
 			return;
 
 		clock_gettime(CLOCK_MONOTONIC, &time_now);
@@ -45,7 +45,7 @@ void ft_sleep(t_data *data, int duration)
 }
 
 
-void ft_compiling(t_data *data, int id)
+void ft_compiling(t_coderdata *data, int id)
 {
 	unsigned long long	now_nanosecond;
 	struct timespec			time_now;
@@ -78,7 +78,7 @@ void ft_compiling(t_data *data, int id)
 	clock_gettime(CLOCK_MONOTONIC, &time_now);
 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 
-	printf("%llu %d is compiling\n", (now_nanosecond - data->start_time), id);
+	printf("%llu %d is compiling\n", (now_nanosecond - data->start_time)/100000, id);
 	ft_sleep(data, data->config->time_compile);
 
 	// pthread_mutex_unlock(&data->dongle[id].lock);
@@ -94,7 +94,7 @@ void ft_compiling(t_data *data, int id)
 	// 	data->dongle[data->config->number_coders].is_free = 1;
 }
 
-void ft_debugging(t_data *data, int id)
+void ft_debugging(t_coderdata *data, int id)
 {
 	unsigned long long	now_nanosecond;
 	struct timespec			time_now;
@@ -102,11 +102,11 @@ void ft_debugging(t_data *data, int id)
 	clock_gettime(CLOCK_MONOTONIC, &time_now);
 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 	
-	printf("%llu %d is debugging\n", (now_nanosecond - data->start_time), id);
-	ft_sleep(data, data->config->time_compile);
+	printf("%llu %d is debugging\n", (now_nanosecond - data->start_time)/100000, id);
+	ft_sleep(data, data->config->time_debug);
 }
 
-void ft_refactoring(t_data *data, int id)
+void ft_refactoring(t_coderdata *data, int id)
 {
 	unsigned long long	now_nanosecond;
 	struct timespec			time_now;
@@ -114,26 +114,36 @@ void ft_refactoring(t_data *data, int id)
 	clock_gettime(CLOCK_MONOTONIC, &time_now);
 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 	
-	printf("%llu %d is refactoring\n", (now_nanosecond - data->start_time), id);
-	ft_sleep(data, data->config->time_compile);
+	printf("%llu %d is refactoring\n", (now_nanosecond - data->start_time)/100000, id);
+	ft_sleep(data, data->config->time_refactor);
 }
 
 
 void *routine(void *arg)
 {
-	int		id;
+	int				i;
+	struct timespec	time_now;
 	t_coderdata	*data;
 
 	data = (t_coderdata *)arg;
+	i = 0;
+	clock_gettime(CLOCK_MONOTONIC, &time_now);
+
+	data->start_time =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+
 
 	// pthread_mutex_lock(&data->lock);
 	// id = data->tmp_id;
 	// pthread_mutex_unlock(&data->lock);
 
-	printf("hello from %d  id = \n", data->id);
-
-	// ft_compiling(data, id);
-	// ft_debugging(data, id);
-	// ft_refactoring(data, id);
+	while(i < data->config->compiles_required)
+	{
+		// printf("hello from %d  finish %d\n", data->id, data->compile_finished);
+		ft_compiling(data, data->id);
+		ft_debugging(data, data->id);
+		ft_refactoring(data, data->id);
+		i++;
+		data->compile_finished++;
+	}
 	return (NULL);
 }

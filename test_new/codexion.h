@@ -32,15 +32,17 @@ typedef struct	s_config
 	int		time_refactor;
 	int		compiles_required;
 	int		dongle_cooldown;
+	int		all_is_ok;
 	char	*scheduler;
 }				t_config;
 
 
 typedef struct s_coderdata
 {
-	int			id;
-	int			compile_finished;
-	t_config	*config;
+	int					id;
+	unsigned long long	start_time;
+	int					compile_finished;
+	t_config			*config;
 }				t_coderdata;
 
 
