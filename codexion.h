@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/27 18:54:17 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/16 08:45:26 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/29 08:23:27 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,12 @@ typedef struct s_heap
 	int					cycle_count;
 }				t_heap;
 
+typedef struct	s_filecoder
+{
+	int	id;
+	int is_alive;
+}				t_filecoder;
+
 
 typedef struct s_args
 {
@@ -63,6 +69,7 @@ typedef struct s_args
 		t_data			*data;
 		t_dongle		*dongle;
 		int				id;
+		
 		t_heap			*head_node;
 }				t_args;
 
