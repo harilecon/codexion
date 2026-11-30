@@ -6,90 +6,121 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/29 13:26:46 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/30 10:38:39 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
 
-t_data	*set_value(t_data *data)
+t_coderdata	*set_value(t_coderdata *data, t_config *config)
 {
-	int	i;
+	int			i;
+	t_common	*common;
 
+
+	common = malloc(sizeof(t_common));
+	if (!common)
+		return NULL;
+
+	common->dongle = NULL;
 	i = 0;
-	data->coder = NULL;
-	data->dongle = NULL;
-	data->coder = malloc(sizeof(t_coderdata) * data->config->number_coders);
-	data->dongle = malloc(sizeof(t_dongle) * data->config->number_coders);
-	
-	if (!data->dongle || !data->coder)
-		return (NULL);
-	
-	while (i < data->config->number_coders)
+	common->dongle = malloc((sizeof(t_dongle) * config->number_coders));
+	data = malloc(sizeof(t_coderdata) * config->number_coders);
+
+	if (!common->dongle || !data)
 	{
-		data->coder[i].id = i + 1;
-		data->coder[i].compile_finished = 0;
-		data->dongle[i].dongle_id = i + 1;
-		data->dongle[i].dongle_id = 1;
-		pthread_mutex_init(&data->dongle[i].lock, NULL);
+		free(common->dongle);
+		free(data);
+		return (NULL);
+	}
+
+	while (i < config->number_coders)
+	{
+		data[i].common = common;
+		data[i].common->dongle[i].dongle_id = i+1;
+		data[i].common->dongle[i].is_free = 1;
+		data[i].id = i + 1;
+		data[i].config = config;
+		data[i].compile_finished = 0;
+		pthread_mutex_init(&common->dongle[i].lock, NULL);
 		i++;
 	}
-	// data->coder->config = data->config;
-	data->all_is_ok = 1;
-	pthread_cond_init(&data->coder_cond, NULL);
-	pthread_mutex_init(&data->lock, NULL);
+	
+	common->all_is_ok = 1;
+	pthread_cond_init(&common->coder_cond, NULL);
+	pthread_cond_init(&common->sheduler_cond, NULL);
+
 	return (data);
 }
 
 int main(int argc, char **argv)
 {
-	int			i;
-	t_data		data;
-	pthread_t	*thread;
+	int				i;
+	t_coderdata		*data;
+	t_config		*config;
+	pthread_t		*thread;
+	struct timespec	time_now;
+	
 
 	i = 0;
-	data.config = validate_input(argc, argv);
-	if (!data.config)
+	data = NULL;
+	config = validate_input(argc, argv);
+	if (!config)
+	{
+		free(config);
+		printf("error creating data\n");
 		return -1;
-
+	}
 	thread = NULL;
-	thread = malloc(sizeof(pthread_t) * data.config->number_coders);
-
-	if (!set_value(&data))
+	thread = malloc(sizeof(pthread_t) * config->number_coders);
+	
+	if (!thread)
+	{
+		free(thread);
+		free(data);
+		printf("clean and kill\n");
+		return (-1);
+	}
+	data = set_value(data, config);
+	if (!data)
 	{
 		printf("error initialisation data\n");
 		return (-1);
 	}
 	
-	while (i < data.config->number_coders)
+		clock_gettime(CLOCK_MONOTONIC, &time_now);
+		data[0].common->start_time =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+
+	
+	while (i < config->number_coders)
 	{
-		data.coder[i].id = i + 1;
-		data.coder[i].config = data.config;
-		// printf("%d\n",data.coder->config->compiles_required);
-		pthread_create(&thread[i], NULL, routine, &data.coder[i]);
-		i++;
+			pthread_create(&thread[i], NULL, routine, &data[i]);
+			pthread_join(thread[i], NULL);
+			i++;
+	}
+		
+	i = 0;
+	while (i < config->number_coders)
+	{
+			pthread_join(thread[i], NULL);
+			i++;
 	}
 
 	i = 0;
-
-	while (i < data.config->number_coders)
+	while (i < config->number_coders)
 	{
-		pthread_join(thread[i], NULL);
+		pthread_mutex_destroy(&data[i].common->dongle[i].lock);
 		i++;
 	}
 
-	i = 0;
-	while (i < data.config->number_coders)
-	{
-		pthread_mutex_destroy(&data.dongle[i].lock);
-		i++;
-	}
-	pthread_cond_destroy(&data.coder_cond);
-	pthread_mutex_destroy(&data.lock);
+
+	pthread_cond_destroy(&data[0].common->coder_cond);
+	pthread_cond_destroy(&data[0].common->sheduler_cond);
 	free(thread);
-	free(data.config);
-	free(data.dongle);
-	free(data.coder);
+	free(config);
+	free(data[0].common->dongle);
+	free(data->common);
+	free(data);
 	return (0);
 }
