@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/30 10:38:39 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/30 23:45:06 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,6 +60,7 @@ int main(int argc, char **argv)
 	t_coderdata		*data;
 	t_config		*config;
 	pthread_t		*thread;
+	pthread_t		sheduler;
 	struct timespec	time_now;
 	
 

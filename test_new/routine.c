@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/30 11:13:54 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/11/30 23:44:23 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -128,28 +128,19 @@ void ft_refactoring(t_coderdata *data, int id)
 void *routine(void *arg)
 {
 	int				i;
-	// struct timespec	time_now;
 	t_coderdata	*data;
 
 	data = (t_coderdata *)arg;
 	i = 0;
-	// clock_gettime(CLOCK_MONOTONIC, &time_now);
+	// printf("id = %d\n", data->id);
 
-	// data->start_time =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
-
-
-	// pthread_mutex_lock(&data->lock);
-	// id = data->tmp_id;
-	// pthread_mutex_unlock(&data->lock);
-	
-
-	while(i < data->config->compiles_required)
-	{
-		ft_compiling(data, data->id);
-		ft_debugging(data, data->id);
-		ft_refactoring(data, data->id);
+	// while(i < data->config->compiles_required)
+	// {
+	// 	ft_compiling(data, data->id);
+	// 	ft_debugging(data, data->id);
+	// 	ft_refactoring(data, data->id);
 		
-		i++;
-	}
+	// 	i++;
+	// }
 	return (NULL);
 }
