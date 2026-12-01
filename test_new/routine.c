@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/30 23:44:23 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:38:08 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -127,20 +127,49 @@ void ft_refactoring(t_coderdata *data, int id)
 
 void *routine(void *arg)
 {
-	int				i;
-	t_coderdata	*data;
+    int         i;
+    t_coderdata *data;
 
-	data = (t_coderdata *)arg;
-	i = 0;
-	// printf("id = %d\n", data->id);
+    data = (t_coderdata *)arg;
+    i = 0;
 
-	// while(i < data->config->compiles_required)
-	// {
-	// 	ft_compiling(data, data->id);
-	// 	ft_debugging(data, data->id);
-	// 	ft_refactoring(data, data->id);
+    pthread_mutex_lock(&data->common->lock_queue);
+    if (!is_in_list(data->common->queue, data->id))
+        append_node(&data->common->queue, new_node(data->id));
+
+    pthread_cond_signal(&data->common->sheduler_cond);
+    pthread_mutex_unlock(&data->common->lock_queue);
+
+    while (i < data->config->compiles_required)
+    {
+		pthread_mutex_lock(&data->common->lock_queue);
 		
-	// 	i++;
-	// }
-	return (NULL);
+        while (data->common->who_s_turn != data->id)
+		{
+			pthread_cond_wait(&data->common->coder_cond,
+                &data->common->lock_queue);
+				
+		}
+        pthread_mutex_unlock(&data->common->lock_queue);
+
+        // Les dongles sont déjà réservés par le scheduler.
+        // ft_compiling(data, data->id);
+
+        // Le codeur libère les dongles après compilation.
+        // ft_unlock_dongle(data);
+
+        pthread_mutex_lock(&data->common->lock_queue);
+
+        data->common->who_s_turn = -1;
+        pthread_cond_signal(&data->common->sheduler_cond);
+
+        pthread_mutex_unlock(&data->common->lock_queue);
+
+        // ft_debugging(data, data->id);
+        // ft_refactoring(data, data->id);
+
+        i++;
+		data->compile_finished++;
+    }
+    return (NULL);
 }

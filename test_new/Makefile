@@ -1,6 +1,6 @@
 CC = cc
 CFLAGS = -g -pthread 
-SRC = main.c routine.c utils.c
+SRC = main.c routine.c utils.c utils2.c sheduler.c
 TARGET = codexion
 ARGS ?=
 OBJ = $(SRC:.c=.o)

@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/30 23:45:06 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:37:34 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,11 @@ t_coderdata	*set_value(t_coderdata *data, t_config *config)
 		return NULL;
 
 	common->dongle = NULL;
+	common->queue = NULL;
+	common->all_is_ok = 1;
+	common->who_s_turn = -1;
+	common->start_time = 0;
+
 	i = 0;
 	common->dongle = malloc((sizeof(t_dongle) * config->number_coders));
 	data = malloc(sizeof(t_coderdata) * config->number_coders);
@@ -38,16 +43,21 @@ t_coderdata	*set_value(t_coderdata *data, t_config *config)
 	while (i < config->number_coders)
 	{
 		data[i].common = common;
-		data[i].common->dongle[i].dongle_id = i+1;
+		data[i].common->dongle[i].dongle_id = i;
 		data[i].common->dongle[i].is_free = 1;
 		data[i].id = i + 1;
 		data[i].config = config;
 		data[i].compile_finished = 0;
+
+		data[i].need_a = i;
+		data[i].need_b = (i + 1) % config->number_coders;
+
 		pthread_mutex_init(&common->dongle[i].lock, NULL);
 		i++;
 	}
 	
-	common->all_is_ok = 1;
+
+	pthread_mutex_init(&common->lock_queue, NULL);
 	pthread_cond_init(&common->coder_cond, NULL);
 	pthread_cond_init(&common->sheduler_cond, NULL);
 
@@ -94,13 +104,20 @@ int main(int argc, char **argv)
 		data[0].common->start_time =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 
 	
+	pthread_create(&sheduler, NULL, sheduling, data);
 	while (i < config->number_coders)
 	{
 			pthread_create(&thread[i], NULL, routine, &data[i]);
-			pthread_join(thread[i], NULL);
 			i++;
-	}
+		}
 		
+		i = 0;
+	while (i < config->number_coders)
+	{
+		pthread_join(thread[i], NULL);
+		i++;
+	}
+	pthread_join(sheduler, NULL);
 	i = 0;
 	while (i < config->number_coders)
 	{

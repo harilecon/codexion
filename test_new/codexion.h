@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:21 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/30 23:43:41 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/01 10:07:54 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,13 +36,23 @@ typedef struct	s_config
 }				t_config;
 
 
+typedef struct	s_node
+{
+	struct s_node	*next;
+	int				id;
+}					t_node;
+
+
 typedef struct	s_common
 {
 	pthread_cond_t		coder_cond;
 	pthread_cond_t		sheduler_cond;
+	pthread_mutex_t		lock_queue;
 	int					all_is_ok;
+	int					who_s_turn;
 	unsigned long long	start_time;
 	t_dongle			*dongle;
+	t_node				*queue;
 	
 }				t_common;
 
@@ -50,16 +60,13 @@ typedef struct	s_common
 typedef struct s_coderdata
 {
 	int					id;
+	int					need_a;
+	int					need_b;
 	int					compile_finished;
 	t_config			*config;
 	t_common			*common;
 }				t_coderdata;
 
-typedef struct	s_node
-{
-	struct s_node	*next;
-	int				id;
-}					t_node;
 
 
 void *routine(void *arg);
@@ -68,5 +75,7 @@ void move_nth_to_last(t_node **address, int n);
 int is_in_list(t_node *head, int id);
 void rotate_node(t_node **address);
 void print_node(t_node *head);
+void *sheduling(void *arg);
+int len_node(t_node *node);
 t_node *append_node(t_node **address, t_node *new);
 t_node *new_node(int id);
