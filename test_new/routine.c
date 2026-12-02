@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/01 17:38:08 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/02 06:17:57 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -150,19 +150,25 @@ void *routine(void *arg)
                 &data->common->lock_queue);
 				
 		}
+        data->common->who_s_turn = -1;
+        pthread_cond_signal(&data->common->sheduler_cond);
         pthread_mutex_unlock(&data->common->lock_queue);
 
         // Les dongles sont déjà réservés par le scheduler.
         // ft_compiling(data, data->id);
-
+        // printf("liberation %d\n", data->id);
+		// printf("%d\n", data->id);
+		// printf("%d\n", (data->id + 1) % data->config->number_coders);
+		sleep(1);
+		
         // Le codeur libère les dongles après compilation.
         // ft_unlock_dongle(data);
 
         pthread_mutex_lock(&data->common->lock_queue);
 
-        data->common->who_s_turn = -1;
-        pthread_cond_signal(&data->common->sheduler_cond);
-
+        data->common->dongle[data->id].is_free = 1;
+        data->common->dongle[(data->id + 1) % data->config->number_coders].is_free = 1;
+		
         pthread_mutex_unlock(&data->common->lock_queue);
 
         // ft_debugging(data, data->id);
@@ -170,6 +176,7 @@ void *routine(void *arg)
 
         i++;
 		data->compile_finished++;
+		printf("finish %d routine\n\n", data->id);
     }
     return (NULL);
 }

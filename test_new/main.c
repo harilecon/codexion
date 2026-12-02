@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/01 17:37:34 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/02 06:04:29 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,13 +45,16 @@ t_coderdata	*set_value(t_coderdata *data, t_config *config)
 		data[i].common = common;
 		data[i].common->dongle[i].dongle_id = i;
 		data[i].common->dongle[i].is_free = 1;
-		data[i].id = i + 1;
+		data[i].id = i;
 		data[i].config = config;
 		data[i].compile_finished = 0;
 
 		data[i].need_a = i;
 		data[i].need_b = (i + 1) % config->number_coders;
-
+		// printf("\npour %d\n", i);
+		// printf("initialisation = %d\n", i);
+		// printf("initialisation = %d\n", (i + 1) % config->number_coders);
+		// sleep(2);
 		pthread_mutex_init(&common->dongle[i].lock, NULL);
 		i++;
 	}
@@ -103,7 +106,14 @@ int main(int argc, char **argv)
 		clock_gettime(CLOCK_MONOTONIC, &time_now);
 		data[0].common->start_time =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 
-	
+	i = 0;
+	// while (i < data->config->number_coders)
+	// {
+	// 	printf("id = %d\n", data[i].id);
+	// 	printf("A = %d --> %d\n", data[i].need_a , data->common->dongle[i].is_free);
+	// 	printf("B = %d --> %d\n\n", data[i].need_b , data->common->dongle[i].is_free);
+	// 	i++;
+	// }
 	pthread_create(&sheduler, NULL, sheduling, data);
 	while (i < config->number_coders)
 	{
@@ -111,7 +121,7 @@ int main(int argc, char **argv)
 			i++;
 		}
 		
-		i = 0;
+		i = 0; 
 	while (i < config->number_coders)
 	{
 		pthread_join(thread[i], NULL);
