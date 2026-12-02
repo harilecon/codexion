@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:21 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/01 10:07:54 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/02 17:25:46 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,6 +62,7 @@ typedef struct s_coderdata
 	int					id;
 	int					need_a;
 	int					need_b;
+	int					done;
 	int					compile_finished;
 	t_config			*config;
 	t_common			*common;

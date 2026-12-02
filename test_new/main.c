@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/02 06:04:29 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/02 19:29:34 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,7 @@ t_coderdata	*set_value(t_coderdata *data, t_config *config)
 		data[i].common->dongle[i].dongle_id = i;
 		data[i].common->dongle[i].is_free = 1;
 		data[i].id = i;
+		data[i].done = 0;
 		data[i].config = config;
 		data[i].compile_finished = 0;
 
@@ -127,14 +128,15 @@ int main(int argc, char **argv)
 		pthread_join(thread[i], NULL);
 		i++;
 	}
-	pthread_join(sheduler, NULL);
 	i = 0;
 	while (i < config->number_coders)
 	{
-			pthread_join(thread[i], NULL);
-			i++;
+		pthread_join(thread[i], NULL);
+		i++;
 	}
-
+	printf("harimino\n");
+	
+	pthread_join(sheduler, NULL);
 	i = 0;
 	while (i < config->number_coders)
 	{

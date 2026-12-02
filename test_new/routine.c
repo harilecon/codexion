@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/02 06:17:57 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/02 19:25:19 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -128,6 +128,7 @@ void ft_refactoring(t_coderdata *data, int id)
 void *routine(void *arg)
 {
     int         i;
+	int			todo = 0;
     t_coderdata *data;
 
     data = (t_coderdata *)arg;
@@ -151,32 +152,44 @@ void *routine(void *arg)
 				
 		}
         data->common->who_s_turn = -1;
-        pthread_cond_signal(&data->common->sheduler_cond);
-        pthread_mutex_unlock(&data->common->lock_queue);
-
+		
         // Les dongles sont déjà réservés par le scheduler.
         // ft_compiling(data, data->id);
         // printf("liberation %d\n", data->id);
 		// printf("%d\n", data->id);
 		// printf("%d\n", (data->id + 1) % data->config->number_coders);
-		sleep(1);
+		// sleep(1);
+		usleep(200);
 		
         // Le codeur libère les dongles après compilation.
         // ft_unlock_dongle(data);
-
-        pthread_mutex_lock(&data->common->lock_queue);
-
-        data->common->dongle[data->id].is_free = 1;
-        data->common->dongle[(data->id + 1) % data->config->number_coders].is_free = 1;
 		
-        pthread_mutex_unlock(&data->common->lock_queue);
-
+        // pthread_mutex_lock(&data->common->lock_queue);
+        data->common->dongle[data->need_a].is_free = 1;
+        data->common->dongle[data->need_b].is_free = 1;
+		data->compile_finished++;
+		
+		todo++;
+		if (todo == data->config->compiles_required - 1)
+		data->done = 1;
+		
+		
+		pthread_cond_signal(&data->common->sheduler_cond);
+        // pthread_mutex_unlock(&data->common->lock_queue);
+		
+		
+		
         // ft_debugging(data, data->id);
         // ft_refactoring(data, data->id);
-
+		
+		// data[data->id].compile_finished++;
+		pthread_mutex_unlock(&data->common->lock_queue);
         i++;
-		data->compile_finished++;
 		printf("finish %d routine\n\n", data->id);
+		// printf("\033[031mmaty ato\033[0m\n");
+		if (i == data->config->compiles_required - 1)
+			break;
     }
+	printf("\033[033mall ops are done\n\033[0m\n");
     return (NULL);
 }
