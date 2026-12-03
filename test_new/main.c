@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/02 19:29:34 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/03 08:45:52 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -128,12 +128,7 @@ int main(int argc, char **argv)
 		pthread_join(thread[i], NULL);
 		i++;
 	}
-	i = 0;
-	while (i < config->number_coders)
-	{
-		pthread_join(thread[i], NULL);
-		i++;
-	}
+
 	printf("harimino\n");
 	
 	pthread_join(sheduler, NULL);
