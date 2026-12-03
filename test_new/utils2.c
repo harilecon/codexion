@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:25:31 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/03 09:05:52 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:00:35 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -138,6 +138,10 @@ int len_node(t_node *node)
 	int i;
 
 	i = 0;
+    if (!node)
+    {
+        return  (0);
+    }
 	while(node)
 	{
 		node = node->next;

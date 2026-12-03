@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:21 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/03 09:06:10 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:18:44 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,10 @@ typedef struct s_coderdata
 	int					need_a;
 	int					need_b;
 	int					done;
+	int					allowed;
 	int					compile_finished;
+	int					is_compiling;
+	unsigned long long	start_compilation;
 	t_config			*config;
 	t_common			*common;
 }				t_coderdata;

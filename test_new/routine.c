@@ -6,11 +6,13 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/02 19:25:19 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/03 14:15:12 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+void ft_burnout(t_coderdata *data, int id);
 
 
 void ft_sleep(t_coderdata *data, int duration, int id)
@@ -19,6 +21,7 @@ void ft_sleep(t_coderdata *data, int duration, int id)
 	unsigned long long	now_nanosecond;
 	unsigned long long	time_goal;
 	unsigned long long	remaining;
+	unsigned long long	burnout;
 	struct timespec			time_now;
 	
 	
@@ -38,67 +41,75 @@ void ft_sleep(t_coderdata *data, int duration, int id)
         else
             usleep(1);
 
-		
-		if (data->common->all_is_ok == 0)
-		{
-			return;
-		}
-
+			
 		clock_gettime(CLOCK_MONOTONIC, &time_now);
 		now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+		
+		if (!data->is_compiling)
+		{
+			burnout = data->start_compilation + (unsigned long long)data->config->time_burnout * 1000000ULL;
+			if (now_nanosecond > burnout)
+				ft_burnout(data, data->id);
+		}
+		if (data->common->all_is_ok == 0)
+			return;
 	}
 }
 
 
 void ft_compiling(t_coderdata *data, int id)
 {
-	
 	unsigned long long	now_nanosecond;
 	struct timespec			time_now;
 
-	// pthread_mutex_lock(&data->dongle[id].lock);
-	// data->dongle[id].is_free = 0;
-	// clock_gettime(CLOCK_MONOTONIC, &time);
-	// now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
-	// printf("%llu %d has taken a dongle", (now_nanosecond - data->start_time), id);
-	
-
-	// if (id != 1)
-	// {
-	// 	pthread_mutex_lock(&data->dongle[id - 1].lock);
-	// 	data->dongle[id - 1].is_free = 0;
-	// 	clock_gettime(CLOCK_MONOTONIC, &time);
-	// 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
-	// 	printf("%llu %d has taken a dongle", (now_nanosecond - data->start_time), id);
-	// }
-	// else
-	// {
-	// 	pthread_mutex_lock(&data->dongle[data->config->number_coders].lock);
-	// 	data->dongle[data->config->number_coders].is_free = 0;
-	// 	clock_gettime(CLOCK_MONOTONIC, &time);
-	// 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
-	// 	printf("%llu %d has taken a dongle", (now_nanosecond - data->start_time), id);
-	
-	// }
-
+	data->is_compiling = 1;
 	clock_gettime(CLOCK_MONOTONIC, &time_now);
 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 
 	printf("%llu %d is compiling\n", (now_nanosecond - data->common->start_time)/1000000ULL, id);
 	ft_sleep(data, data->config->time_compile, id);
 
-	// pthread_mutex_unlock(&data->dongle[id].lock);
-	// data->dongle[id].is_free = 1;
+	clock_gettime(CLOCK_MONOTONIC, &time_now);
+	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 	
-
-	// if (id != 1)
-	// {
-	// 	pthread_mutex_unlock(&data->dongle[id - 1].lock);
-	// 	data->dongle[id - 1].is_free = 1;
-	// }
-	// 	pthread_mutex_unlock(&data->dongle[data->config->number_coders].lock);
-	// 	data->dongle[data->config->number_coders].is_free = 1;
+	data->start_compilation = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+	data->is_compiling = 1;
 }
+
+void ft_take_dongle(t_coderdata *data, int id)
+{
+	unsigned long long	now_nanosecond;
+	struct timespec			time_now;
+
+
+	clock_gettime(CLOCK_MONOTONIC, &time_now);
+	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+	
+	pthread_mutex_lock(&data->common->dongle[data->need_a].lock);
+	printf("%llu %d has taken a dongle\n", (now_nanosecond - data->common->start_time)/1000000ULL, id);
+
+	pthread_mutex_lock(&data->common->dongle[data->need_b].lock);
+	printf("%llu %d has taken a dongle\n", (now_nanosecond - data->common->start_time)/1000000ULL, id);
+	data->common->who_s_turn = -1;
+
+	pthread_cond_signal(&data->common->sheduler_cond);
+}
+
+void ft_release_dongle(t_coderdata *data, int id)
+{
+	struct timespec			time_now;
+
+	pthread_mutex_unlock(&data->common->dongle[data->need_a].lock);
+	data->common->dongle[data->need_a].is_free = 1;
+	
+	pthread_mutex_unlock(&data->common->dongle[data->need_b].lock);
+	data->common->dongle[data->need_b].is_free = 1;
+
+	clock_gettime(CLOCK_MONOTONIC, &time_now);
+	data->start_compilation = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+	// printf("\033[33mdone\033[0m\n");
+}
+
 
 void ft_debugging(t_coderdata *data, int id)
 {
@@ -124,19 +135,30 @@ void ft_refactoring(t_coderdata *data, int id)
 	ft_sleep(data, data->config->time_refactor, id);
 }
 
+void ft_burnout(t_coderdata *data, int id)
+{
+	data->common->all_is_ok = 0;
+}
+
+
 
 void *routine(void *arg)
 {
     int         i;
 	int			todo = 0;
     t_coderdata *data;
+	struct timespec			time_now;
 
     data = (t_coderdata *)arg;
     i = 0;
 
     pthread_mutex_lock(&data->common->lock_queue);
-    if (!is_in_list(data->common->queue, data->id))
-        append_node(&data->common->queue, new_node(data->id));
+	
+	if (!is_in_list(data->common->queue, data->id))
+		append_node(&data->common->queue, new_node(data->id));
+
+	clock_gettime(CLOCK_MONOTONIC, &time_now);
+	data->start_compilation = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 
     pthread_cond_signal(&data->common->sheduler_cond);
     pthread_mutex_unlock(&data->common->lock_queue);
@@ -144,52 +166,81 @@ void *routine(void *arg)
     while (i < data->config->compiles_required)
     {
 		pthread_mutex_lock(&data->common->lock_queue);
-		
-        while (data->common->who_s_turn != data->id)
+		while (!data->allowed)
 		{
+			// printf("help me please T_T %d \n", data->id);
 			pthread_cond_wait(&data->common->coder_cond,
                 &data->common->lock_queue);
-				
 		}
-        data->common->who_s_turn = -1;
+		data->allowed = 0;
+
+
 		
-        // Les dongles sont déjà réservés par le scheduler.
-        // ft_compiling(data, data->id);
-        // printf("liberation %d\n", data->id);
-		// printf("%d\n", data->id);
-		// printf("%d\n", (data->id + 1) % data->config->number_coders);
-		// sleep(1);
-		usleep(200);
+		ft_take_dongle(data, data->id);
+
+		pthread_cond_signal(&data->common->sheduler_cond);
+		pthread_mutex_unlock(&data->common->lock_queue);
+
+		if (!data->common->all_is_ok)
+		{
+			// pthread_mutex_unlock(&data->common->lock_queue);
+			return (NULL);
+		}
 		
-        // Le codeur libère les dongles après compilation.
-        // ft_unlock_dongle(data);
-		
-        // pthread_mutex_lock(&data->common->lock_queue);
-        data->common->dongle[data->need_a].is_free = 1;
-        data->common->dongle[data->need_b].is_free = 1;
+		ft_compiling(data, data->id);
 		data->compile_finished++;
 		
+		
+		if (!data->common->all_is_ok)
+		{
+			// pthread_mutex_unlock(&data->common->lock_queue);
+			return (NULL);
+
+		}
+
+		ft_release_dongle(data, data->id);
+		if (!data->common->all_is_ok)
+		{
+			// pthread_mutex_unlock(&data->common->lock_queue);
+			return (NULL);
+		}
+
 		todo++;
+
 		if (todo == data->config->compiles_required - 1)
 		data->done = 1;
-		
-		
+
 		pthread_cond_signal(&data->common->sheduler_cond);
-        // pthread_mutex_unlock(&data->common->lock_queue);
-		
-		
-		
-        // ft_debugging(data, data->id);
-        // ft_refactoring(data, data->id);
-		
+
+		if (!data->common->all_is_ok)
+		{
+			pthread_mutex_unlock(&data->common->lock_queue);
+			return (NULL);
+		}
+		ft_debugging(data, data->id);
+		if (!data->common->all_is_ok)
+		{
+			pthread_mutex_unlock(&data->common->lock_queue);
+			return (NULL);
+		}
+
+		ft_refactoring(data, data->id);
+
+		if (!data->common->all_is_ok)
+		{
+			pthread_mutex_unlock(&data->common->lock_queue);
+			return (NULL);
+		}
+
 		// data[data->id].compile_finished++;
 		pthread_mutex_unlock(&data->common->lock_queue);
         i++;
-		printf("finish %d routine\n\n", data->id);
+		// printf("finish %d routine\n\n", data->id);
 		// printf("\033[031mmaty ato\033[0m\n");
-		if (i == data->config->compiles_required - 1)
-			break;
+		// if (i == data->config->compiles_required - 1)
+		// 	break;
     }
-	printf("\033[033mall ops are done\n\033[0m\n");
+	// printf("\033[031m im dead\n\033[0m");
+	// printf("\033[033mall ops are done\n\033[0m\n");
     return (NULL);
 }

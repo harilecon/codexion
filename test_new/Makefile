@@ -6,7 +6,6 @@ ARGS ?=
 OBJ = $(SRC:.c=.o)
 
 run: $(TARGET)
-	clear
 	./$(TARGET) $(ARGS)
 
 all: $(TARGET)

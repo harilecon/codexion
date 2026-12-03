@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/03 09:14:59 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:52:38 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,8 @@ t_coderdata	*set_value(t_coderdata *data, t_config *config)
 		data[i].common->dongle[i].dongle_id = i;
 		data[i].common->dongle[i].is_free = 1;
 		data[i].id = i;
+		data[i].allowed = 0;
+		data[i].is_compiling = 0;
 		data[i].done = 0;
 		data[i].config = config;
 		data[i].compile_finished = 0;
@@ -129,9 +131,9 @@ int main(int argc, char **argv)
 		i++;
 	}
 
-	printf("harimino\n");
 	
 	pthread_join(sheduler, NULL);
+	// printf("harimino\n");
 	i = 0;
 	while (i < config->number_coders)
 	{
@@ -142,10 +144,10 @@ int main(int argc, char **argv)
 
 	pthread_cond_destroy(&data[0].common->coder_cond);
 	pthread_cond_destroy(&data[0].common->sheduler_cond);
-	free_node(data->common->queue);
+	free_node(&data->common->queue);
 	free(thread);
 	free(data->config);
-	free(config);
+	// free(config);
 	free(data->common->dongle);
 	free(data->common);
 	free(data);
