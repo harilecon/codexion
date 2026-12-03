@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:21 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/02 17:25:46 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/03 09:06:10 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,3 +80,4 @@ void *sheduling(void *arg);
 int len_node(t_node *node);
 t_node *append_node(t_node **address, t_node *new);
 t_node *new_node(int id);
+void free_node(t_node **address);

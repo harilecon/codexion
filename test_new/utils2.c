@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:25:31 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/01 19:55:02 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/03 09:05:52 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -115,6 +115,21 @@ void move_nth_to_last(t_node **address, int n)
     while (last->next)
         last = last->next;
     last->next = target;
+}
+
+void free_node(t_node **address)
+{
+    t_node  *tmp;
+    t_node  *node;
+
+    node = *address;
+    while(node)
+    {
+		tmp = node->next;
+		free(node);
+		node = NULL;
+		node = tmp;
+    }
 }
 
 

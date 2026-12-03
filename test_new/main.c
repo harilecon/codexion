@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/03 08:45:52 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/03 09:06:43 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -142,9 +142,10 @@ int main(int argc, char **argv)
 
 	pthread_cond_destroy(&data[0].common->coder_cond);
 	pthread_cond_destroy(&data[0].common->sheduler_cond);
+	free_node(data->common->queue);
 	free(thread);
 	free(config);
-	free(data[0].common->dongle);
+	free(data->common->dongle);
 	free(data->common);
 	free(data);
 	return (0);
