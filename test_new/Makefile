@@ -1,5 +1,6 @@
 CC = cc
-CFLAGS = -g -pthread 
+# CFLAGS = -g -pthread -fsanitize=thread
+CFLAGS = -g -pthread
 SRC = main.c routine.c utils.c utils2.c sheduler.c
 TARGET = codexion
 ARGS ?=

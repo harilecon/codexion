@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/03 14:15:12 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/04 22:44:31 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -137,6 +137,13 @@ void ft_refactoring(t_coderdata *data, int id)
 
 void ft_burnout(t_coderdata *data, int id)
 {
+	unsigned long long	now_nanosecond;
+	struct timespec			time_now;
+
+	clock_gettime(CLOCK_MONOTONIC, &time_now);
+	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+	
+	printf("%llu %d  burned out\n", (now_nanosecond - data->common->start_time)/1000000ULL, id);
 	data->common->all_is_ok = 0;
 }
 
@@ -197,7 +204,7 @@ void *routine(void *arg)
 			return (NULL);
 
 		}
-
+		data->is_compiling = 0;
 		ft_release_dongle(data, data->id);
 		if (!data->common->all_is_ok)
 		{
@@ -212,15 +219,10 @@ void *routine(void *arg)
 
 		pthread_cond_signal(&data->common->sheduler_cond);
 
-		if (!data->common->all_is_ok)
-		{
-			pthread_mutex_unlock(&data->common->lock_queue);
-			return (NULL);
-		}
+
 		ft_debugging(data, data->id);
 		if (!data->common->all_is_ok)
 		{
-			pthread_mutex_unlock(&data->common->lock_queue);
 			return (NULL);
 		}
 
@@ -228,12 +230,10 @@ void *routine(void *arg)
 
 		if (!data->common->all_is_ok)
 		{
-			pthread_mutex_unlock(&data->common->lock_queue);
 			return (NULL);
 		}
 
 		// data[data->id].compile_finished++;
-		pthread_mutex_unlock(&data->common->lock_queue);
         i++;
 		// printf("finish %d routine\n\n", data->id);
 		// printf("\033[031mmaty ato\033[0m\n");
