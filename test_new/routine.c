@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/04 22:44:31 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/05 00:59:53 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,14 +45,14 @@ void ft_sleep(t_coderdata *data, int duration, int id)
 		clock_gettime(CLOCK_MONOTONIC, &time_now);
 		now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 		
+		if (data->common->all_is_ok == 0)
+			return;
 		if (!data->is_compiling)
 		{
 			burnout = data->start_compilation + (unsigned long long)data->config->time_burnout * 1000000ULL;
 			if (now_nanosecond > burnout)
 				ft_burnout(data, data->id);
 		}
-		if (data->common->all_is_ok == 0)
-			return;
 	}
 }
 
@@ -190,7 +190,6 @@ void *routine(void *arg)
 
 		if (!data->common->all_is_ok)
 		{
-			// pthread_mutex_unlock(&data->common->lock_queue);
 			return (NULL);
 		}
 		
@@ -200,15 +199,12 @@ void *routine(void *arg)
 		
 		if (!data->common->all_is_ok)
 		{
-			// pthread_mutex_unlock(&data->common->lock_queue);
 			return (NULL);
-
 		}
 		data->is_compiling = 0;
 		ft_release_dongle(data, data->id);
 		if (!data->common->all_is_ok)
 		{
-			// pthread_mutex_unlock(&data->common->lock_queue);
 			return (NULL);
 		}
 
@@ -233,14 +229,7 @@ void *routine(void *arg)
 			return (NULL);
 		}
 
-		// data[data->id].compile_finished++;
         i++;
-		// printf("finish %d routine\n\n", data->id);
-		// printf("\033[031mmaty ato\033[0m\n");
-		// if (i == data->config->compiles_required - 1)
-		// 	break;
     }
-	// printf("\033[031m im dead\n\033[0m");
-	// printf("\033[033mall ops are done\n\033[0m\n");
     return (NULL);
 }
