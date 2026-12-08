@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:21 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/03 13:18:44 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:42:41 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,9 +17,11 @@
 
 typedef struct	s_dongle
 {
-	int				dongle_id;
-	int				is_free;
-	pthread_mutex_t	lock;
+	int					dongle_id;
+	int					used;
+	int					is_free;
+	unsigned long long	release_time;
+	pthread_mutex_t		lock;
 }				t_dongle;
 
 
@@ -84,3 +86,6 @@ int len_node(t_node *node);
 t_node *append_node(t_node **address, t_node *new);
 t_node *new_node(int id);
 void free_node(t_node **address);
+t_node *pop_n(t_node **address, int n);
+void ft_sleep(t_coderdata *data, int duration);
+
