@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/03 13:52:38 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:43:01 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,6 +45,8 @@ t_coderdata	*set_value(t_coderdata *data, t_config *config)
 		data[i].common = common;
 		data[i].common->dongle[i].dongle_id = i;
 		data[i].common->dongle[i].is_free = 1;
+		data[i].common->dongle[i].used = 0;
+		data[i].common->dongle[i].release_time = 0ULL;
 		data[i].id = i;
 		data[i].allowed = 0;
 		data[i].is_compiling = 0;

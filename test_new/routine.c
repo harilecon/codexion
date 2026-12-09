@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/05 00:59:53 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:43:47 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 void ft_burnout(t_coderdata *data, int id);
 
 
-void ft_sleep(t_coderdata *data, int duration, int id)
+void ft_sleep(t_coderdata *data, int duration)
 {
 
 	unsigned long long	now_nanosecond;
@@ -67,7 +67,7 @@ void ft_compiling(t_coderdata *data, int id)
 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 
 	printf("%llu %d is compiling\n", (now_nanosecond - data->common->start_time)/1000000ULL, id);
-	ft_sleep(data, data->config->time_compile, id);
+	ft_sleep(data, data->config->time_compile);
 
 	clock_gettime(CLOCK_MONOTONIC, &time_now);
 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
@@ -75,6 +75,8 @@ void ft_compiling(t_coderdata *data, int id)
 	data->start_compilation = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 	data->is_compiling = 1;
 }
+
+
 
 void ft_take_dongle(t_coderdata *data, int id)
 {
@@ -99,14 +101,21 @@ void ft_release_dongle(t_coderdata *data, int id)
 {
 	struct timespec			time_now;
 
+	clock_gettime(CLOCK_MONOTONIC, &time_now);
+	data->start_compilation = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
+	
+	data->common->dongle[data->need_a].release_time = data->start_compilation;
+	data->common->dongle[data->need_b].release_time = data->start_compilation;
+	
+	data->common->dongle[data->need_a].used++;
+	data->common->dongle[data->need_b].used++;
+
 	pthread_mutex_unlock(&data->common->dongle[data->need_a].lock);
 	data->common->dongle[data->need_a].is_free = 1;
 	
 	pthread_mutex_unlock(&data->common->dongle[data->need_b].lock);
 	data->common->dongle[data->need_b].is_free = 1;
 
-	clock_gettime(CLOCK_MONOTONIC, &time_now);
-	data->start_compilation = (unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 	// printf("\033[33mdone\033[0m\n");
 }
 
@@ -120,7 +129,7 @@ void ft_debugging(t_coderdata *data, int id)
 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 	
 	printf("%llu %d is debugging\n", (now_nanosecond - data->common->start_time)/1000000ULL, id);
-	ft_sleep(data, data->config->time_debug, id);
+	ft_sleep(data, data->config->time_debug);
 }
 
 void ft_refactoring(t_coderdata *data, int id)
@@ -132,7 +141,7 @@ void ft_refactoring(t_coderdata *data, int id)
 	now_nanosecond =(unsigned long long)time_now.tv_sec * 1000000000ULL + (unsigned long long)time_now.tv_nsec;
 	
 	printf("%llu %d is refactoring\n", (now_nanosecond - data->common->start_time)/1000000ULL, id);
-	ft_sleep(data, data->config->time_refactor, id);
+	ft_sleep(data, data->config->time_refactor);
 }
 
 void ft_burnout(t_coderdata *data, int id)
@@ -172,6 +181,14 @@ void *routine(void *arg)
 
     while (i < data->config->compiles_required)
     {
+
+		pthread_mutex_lock(&data->common->lock_queue);	
+		if (!is_in_list(data->common->queue, data->id))
+			append_node(&data->common->queue, new_node(data->id));
+
+		pthread_cond_signal(&data->common->sheduler_cond);
+		pthread_mutex_unlock(&data->common->lock_queue);
+
 		pthread_mutex_lock(&data->common->lock_queue);
 		while (!data->allowed)
 		{
@@ -194,6 +211,8 @@ void *routine(void *arg)
 		}
 		
 		ft_compiling(data, data->id);
+		pthread_cond_signal(&data->common->sheduler_cond);
+
 		data->compile_finished++;
 		
 		
@@ -231,5 +250,6 @@ void *routine(void *arg)
 
         i++;
     }
+	printf("\033[033mdone\033[0m\n");
     return (NULL);
 }
