@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/09 03:11:17 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/10 09:32:41 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,6 +60,7 @@ static t_common	*init_common(t_config *config)
 static void	init_coder(t_coderdata *data, int i)
 {
 	data->id = i;
+	data->range = i + 1;
 	data->need_a = i;
 	data->need_b = (i + 1) % data->config->number_coders;
 	data->done = (data->config->compiles_required == 0);

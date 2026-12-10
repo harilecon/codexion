@@ -1,22 +1,22 @@
 CC = cc
-CFLAGS = -g -pthread -Wall -Wextra -Werror
+CFLAGS = -pthread -Wall -Wextra -Werror
 SRC = main.c init.c routine.c actions.c state.c sheduler.c monitor.c \
 	parsing.c utils.c utils2.c utils3.c
-TARGET = codexion
+NAME = codexion
 ARGS ?=
 OBJ = $(SRC:.c=.o)
 
-run: $(TARGET)
-	./$(TARGET) $(ARGS)
+run: $(NAME)
+	./$(NAME) $(ARGS)
 
 leak: all
-	valgrind --leak-check=full ./$(TARGET) $(ARGS)
+	valgrind --leak-check=full ./$(NAME) $(ARGS)
 
-all: $(TARGET)
+all: $(NAME)
 
-install: $(TARGET)
+install: $(NAME)
 
-$(TARGET): $(OBJ)
+$(NAME): $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $^
 
 %.o: %.c codexion.h
@@ -26,7 +26,7 @@ clean:
 	rm -rf $(OBJ)
 
 fclean: clean
-	rm -rf $(TARGET)
+	rm -rf $(NAME)
 
 re: fclean all
 

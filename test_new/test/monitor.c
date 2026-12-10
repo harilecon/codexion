@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:45:27 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/09 03:11:29 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/10 08:00:50 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,36 +14,36 @@
 
 void	check_burnout(t_coderdata *data)
 {
-	int					k;
+	int					i;
 	unsigned long long	now;
 	unsigned long long	limit;
 
 	now = get_time();
 	limit = (unsigned long long)data->config->time_burnout * 1000000ULL;
-	k = 0;
-	while (k < data->config->number_coders)
+	i = 0;
+	while (i < data->config->number_coders)
 	{
-		if (!data[k].is_compiling && !data[k].done
-			&& now > data[k].start_compilation + limit)
+		if (!data[i].is_compiling && !data[i].done
+			&& now > data[i].start_compilation + limit)
 		{
-			ft_burnout(data, k);
+			ft_burnout(data, i);
 			pthread_cond_broadcast(&data->common->coder_cond);
 			return ;
 		}
-		k++;
+		i++;
 	}
 }
 
 int	all_done(t_coderdata *data)
 {
-	int	k;
+	int	i;
 
-	k = 0;
-	while (k < data->config->number_coders)
+	i = 0;
+	while (i < data->config->number_coders)
 	{
-		if (!data[k].done)
+		if (!data[i].done)
 			return (0);
-		k++;
+		i++;
 	}
 	return (1);
 }

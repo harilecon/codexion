@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:45:27 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/09 03:11:39 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:14:57 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@ static unsigned long long	deadline(t_coderdata *data, int id)
 		+ (unsigned long long)data->config->time_burnout * 1000000ULL);
 }
 
-static int	pick_index(t_coderdata *data)
+static int	pick_index(t_coderdata *data, int k)
 {
 	t_node	*node;
 	int		i;
@@ -43,6 +43,14 @@ static int	pick_index(t_coderdata *data)
 	best = -1;
 	best_id = -1;
 	i = 0;
+
+	if (k == 0)
+	{
+		while(len_node(data->common->queue) != data->config->number_coders)
+		{
+			pthread_cond_wait(&data->common->sheduler_cond, &data->common->lock_queue);
+		}
+	}
 	node = data->common->queue;
 	while (node)
 	{
@@ -63,7 +71,7 @@ static void	grant(t_coderdata *data, int i)
 {
 	t_node	*node;
 	int		id;
-
+	print_node(data->common->queue);
 	node = pop_n(&data->common->queue, i);
 	id = node->id;
 	free(node);
@@ -81,13 +89,15 @@ void	*sheduling(void *arg)
 {
 	t_coderdata	*data;
 	int			i;
+	int			k;
 
+	k = 0;
 	data = (t_coderdata *)arg;
 	pthread_mutex_lock(&data->common->lock_queue);
 	while (ft_is_ok(data) && !all_done(data))
 	{
 		check_burnout(data);
-		i = pick_index(data);
+		i = pick_index(data, k);
 		if (i >= 0 && ft_is_ok(data))
 			grant(data, i);
 		else
@@ -96,6 +106,7 @@ void	*sheduling(void *arg)
 			usleep(200);
 			pthread_mutex_lock(&data->common->lock_queue);
 		}
+	k++;
 	}
 	pthread_mutex_unlock(&data->common->lock_queue);
 	return (NULL);

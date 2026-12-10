@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:25:31 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/09 03:13:35 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/10 09:44:11 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,13 +27,15 @@ int	len_node(t_node *node)
 
 void	print_node(t_node *head)
 {
+	printf("\033[33m");
 	while (head)
 	{
-		printf("%d", head->id);
+		printf("%d", head->id + 1);
 		if (head->next)
 			printf(" -> ");
 		head = head->next;
 	}
+	printf("\033[0m");
 	printf("\n");
 }
 

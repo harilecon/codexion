@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/09 03:11:41 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/10 09:38:56 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ int	ft_is_ok(t_coderdata *data)
 	return (ok);
 }
 
-void	ft_print(t_coderdata *data, int id, char *msg)
+void	ft_print(t_coderdata *data, char *msg)
 {
 	unsigned long long	now;
 
@@ -30,7 +30,7 @@ void	ft_print(t_coderdata *data, int id, char *msg)
 	if (data->common->all_is_ok)
 	{
 		now = get_time() - data->common->start_time;
-		printf("%llu %d %s\n", now / 1000000ULL, id, msg);
+		printf("%llu %d %s\n", now / 1000000ULL, data->range, msg);
 	}
 	pthread_mutex_unlock(&data->common->lock_print);
 }

@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/09 03:11:32 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/10 09:51:21 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,14 +19,17 @@ static int	wait_turn(t_coderdata *data)
 	got = 0;
 	pthread_mutex_lock(&data->common->lock_queue);
 	if (!is_in_list(data->common->queue, data->id))
+	{
 		append_node(&data->common->queue, new_node(data->id));
+		pthread_cond_signal(&data->common->sheduler_cond);
+	}
 	while (!data->allowed && ft_is_ok(data))
 		pthread_cond_wait(&data->common->coder_cond,
 			&data->common->lock_queue);
 	if (data->allowed)
 	{
 		data->allowed = 0;
-		ft_take_dongle(data, data->id);
+		ft_take_dongle(data);
 		got = 1;
 	}
 	pthread_mutex_unlock(&data->common->lock_queue);
@@ -35,7 +38,7 @@ static int	wait_turn(t_coderdata *data)
 
 static void	*single_coder(t_coderdata *data)
 {
-	ft_print(data, data->id, "has taken a dongle");
+	ft_print(data, "has taken a dongle");
 	while (ft_is_ok(data))
 		ft_sleep(data, 1);
 	return (NULL);
@@ -52,10 +55,10 @@ void	*routine(void *arg)
 	{
 		if (!wait_turn(data))
 			return (NULL);
-		ft_compiling(data, data->id);
-		ft_release_dongle(data, data->id);
-		ft_debugging(data, data->id);
-		ft_refactoring(data, data->id);
+		ft_compiling(data);
+		ft_release_dongle(data);
+		ft_debugging(data);
+		ft_refactoring(data);
 	}
 	return (NULL);
 }
