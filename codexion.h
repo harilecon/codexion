@@ -5,85 +5,104 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/09/27 18:54:17 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/11/29 08:23:27 by tsitoand         ###   ########.fr       */
+/*   Created: 2026/11/29 08:25:21 by tsitoand          #+#    #+#             */
+/*   Updated: 2026/12/10 09:40:07 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <pthread.h>
-#include <time.h>
+#ifndef CODEXION_H
+# define CODEXION_H
 
-
-typedef struct 
-{
-	int		number_of_coders;
-	int		time_to_burnout;
-	int		time_to_compile;
-	int		time_to_debug;
-	int		time_to_refactor;
-	int		number_of_compiles_required;
-	int		dongle_cooldown;
-	int		all_is_ok;
-	int		is_finish;
-	char*	scheduler;
-}    t_input_config;
-
-
-typedef struct
-{
-	unsigned	int		id;
-	unsigned long long	start_time;
-	unsigned	int		turn;
-	pthread_mutex_t		key;
-	struct timespec		time_now;
-}	t_data;
-
+# include <stdio.h>
+# include <unistd.h>
+# include <stdlib.h>
+# include <pthread.h>
+# include <time.h>
 
 typedef struct s_dongle
 {
+	int					dongle_id;
+	int					used;
+	int					is_free;
+	unsigned long long	release_time;
 	pthread_mutex_t		lock;
+}				t_dongle;
+
+typedef struct s_config
+{
+	int		number_coders;
+	int		time_burnout;
+	int		time_compile;
+	int		time_debug;
+	int		time_refactor;
+	int		compiles_required;
+	int		dongle_cooldown;
+	char	*scheduler;
+}				t_config;
+
+typedef struct s_node
+{
+	struct s_node	*next;
+	int				id;
+}					t_node;
+
+typedef struct s_common
+{
+	pthread_cond_t		coder_cond;
+	pthread_cond_t		sheduler_cond;
+	pthread_mutex_t		lock_queue;
+	pthread_mutex_t		lock_print;
+	int					all_is_ok;
+	int					who_s_turn;
+	unsigned long long	start_time;
+	t_dongle			*dongle;
+	t_node				*queue;
+}				t_common;
+
+typedef struct s_coderdata
+{
 	int					id;
-	int					is_taken;
-	unsigned long long	time_to_clean;
-}			t_dongle;
+	int					range;
+	int					need_a;
+	int					need_b;
+	int					done;
+	int					allowed;
+	int					compile_finished;
+	int					is_compiling;
+	unsigned long long	start_compilation;
+	t_config			*config;
+	t_common			*common;
+}				t_coderdata;
 
-
-typedef struct s_heap
-{
-	unsigned long long	*start_count_nano;
-	struct s_heap		*next;
-	int					id;
-	int					cycle_count;
-}				t_heap;
-
-typedef struct	s_filecoder
-{
-	int	id;
-	int is_alive;
-}				t_filecoder;
-
-
-typedef struct s_args
-{
-		t_input_config	*config;
-		t_data			*data;
-		t_dongle		*dongle;
-		int				id;
-		
-		t_heap			*head_node;
-}				t_args;
-
-
-t_data *initiat_data(t_data *data);
-void *ft_routine(void *args);
-int	ft_strcmp(char* s1, char* s2);
-int ft_strlen(char* s);
-int int_validator(char* s);
-t_heap *create_node(int id);
-void print_heap(t_heap *heap);
-void free_heap(t_heap *heap);
-void append_node(t_heap **node, t_heap *new);
-void rotate(t_heap **heap);
-t_heap *pop_front(t_heap **heap);
-t_heap	*take_n_em_element(int n, t_heap **heap);
-void *sheduler_routine(void *args);
+int					ft_strlen(char *s);
+int					ft_isdigit(char *s);
+int					ft_strcmp(char *s1, char *s2);
+unsigned long long	get_time(void);
+void				ft_usleep(unsigned long long remaining);
+int					int_validator(char *s);
+t_config			*validate_input(int argc, char **argv);
+t_node				*new_node(int id);
+t_node				*append_node(t_node **address, t_node *new);
+int					is_in_list(t_node *head, int id);
+t_node				*pop_n(t_node **address, int n);
+void				free_node(t_node **address);
+int					len_node(t_node *node);
+void				print_node(t_node *head);
+void				rotate_node(t_node **address);
+void				move_nth_to_last(t_node **address, int n);
+t_coderdata			*set_value(t_coderdata *data, t_config *config);
+int					ft_is_ok(t_coderdata *data);
+void				ft_print(t_coderdata *data, char *msg);
+void				ft_burnout(t_coderdata *data, int id);
+void				ft_wake_all(t_coderdata *data);
+void				ft_sleep(t_coderdata *data, int duration);
+void				ft_compiling(t_coderdata *data);
+void				ft_take_dongle(t_coderdata *data);
+void				ft_release_dongle(t_coderdata *data);
+void				ft_debugging(t_coderdata *data);
+void				ft_refactoring(t_coderdata *data);
+void				*routine(void *arg);
+void				*sheduling(void *arg);
+void				check_burnout(t_coderdata *data);
+int					all_done(t_coderdata *data);
+#endif

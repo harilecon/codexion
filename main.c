@@ -1,166 +1,83 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
+/*   Updated: 2026/12/09 11:29:04 by tsitoand         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "codexion.h"
-#include <unistd.h>
 
-
-t_input_config *validate_input(int argc, char **argv)
+static void	clean_all(t_coderdata *data, pthread_t *thread)
 {
-	int			i;
-	int			*value[8];
-	char 		*s;
-	t_input_config	*config;
-	
-	
-	config = malloc(sizeof(t_input_config));
-	if (!config)
-	return NULL;
-	
-	value[0] = &config->number_of_coders;
-	value[1] = &config->time_to_burnout;
-	value[2] = &config->time_to_compile;
-	value[3] = &config->time_to_debug;
-	value[4] = &config->time_to_refactor;
-	value[5] = &config->number_of_compiles_required;
-	value[6] = &config->dongle_cooldown;
-	s = "./codexion {number_of_coders} {time_to_burnout} {time_to_compile} {time_to_debug} {time_to_refactor} {number_of_compiles_required} {dongle_cooldown} [fifo | edf]";
+	int	i;
+
 	i = 0;
-	if (argc != 9)
+	while (i < data->config->number_coders)
 	{
-		printf("%s\n", s);
-		free(config);
-		return NULL;
-	}
-	while (i < 7)
-	{
-		if (int_validator(argv[i+1]) > 0)
-		*value[i] = atoi(argv[i + 1]);
-		else
-		{
-			free(config);
-			return NULL;
-		}
+		pthread_mutex_destroy(&data->common->dongle[i].lock);
 		i++;
 	}
-
-	if (ft_strcmp(argv[8], "fifo") == 0)
-	config->scheduler = "fifo";
-	else if (ft_strcmp(argv[8], "edf") == 0)
-	config->scheduler = "edf";
-	else
-	{
-		free(config);
-		return NULL;
-	}
-	config->all_is_ok = 1;
-	return config;
+	pthread_mutex_destroy(&data->common->lock_queue);
+	pthread_mutex_destroy(&data->common->lock_print);
+	pthread_cond_destroy(&data->common->coder_cond);
+	pthread_cond_destroy(&data->common->sheduler_cond);
+	free_node(&data->common->queue);
+	free(data->common->dongle);
+	free(data->common);
+	free(data->config);
+	free(data);
+	free(thread);
 }
 
-
-int main(int argc, char **argv)
+static void	run(t_coderdata *data, pthread_t *thread)
 {
-	t_input_config	*config;
-	
-	config = validate_input(argc, argv);
-	if (config == NULL)
-	{
-		printf("error\n");
-		return 0;
-	}
-
-	t_data *data;
-	pthread_t *coder;
-	pthread_t sheduler;
-	t_dongle *dongle;
-	t_args *thread_args;
+	pthread_t	sheduler;
 	int			i;
 
+	pthread_create(&sheduler, NULL, sheduling, data);
 	i = 0;
-	coder = NULL;
-	dongle = NULL;
+	while (i < data->config->number_coders)
+	{
+		pthread_create(&thread[i], NULL, routine, &data[i]);
+		i++;
+	}
+	i = 0;
+	while (i < data->config->number_coders)
+	{
+		pthread_join(thread[i], NULL);
+		i++;
+	}
+	pthread_join(sheduler, NULL);
+}
+
+int	main(int argc, char **argv)
+{
+	t_coderdata	*data;
+	t_config	*config;
+	pthread_t	*thread;
+
 	data = NULL;
-	thread_args = NULL;
-
-	dongle = malloc(sizeof(t_dongle) * config->number_of_coders);
-	coder = malloc(sizeof(pthread_t) * config->number_of_coders);
-	data = malloc(sizeof(t_data) * config->number_of_coders);
-	thread_args = malloc(sizeof(t_args) * config->number_of_coders);
-
-	if (!coder || !dongle || !data || !thread_args)
+	config = validate_input(argc, argv);
+	if (!config)
+		return (printf("error creating data\n"), 1);
+	data = set_value(data, config);
+	if (!data)
 	{
-		printf("error creating coder or dongle\n");
-		free(dongle);
-		free(coder);
-		free(data);
-		free(thread_args);
 		free(config);
-		return (-1);
+		return (printf("error initialisation data\n"), 1);
 	}
-	while (i < config->number_of_coders)
+	thread = malloc(sizeof(pthread_t) * config->number_coders);
+	if (!thread)
 	{
-		dongle[i].id = i;
-		dongle[i].is_taken = 0;
-		dongle[i].time_to_clean = 0ULL;
-
-		pthread_mutex_init(&dongle[i].lock, NULL);
-		initiat_data(&data[i]);
-		data[i].id = i;
-		thread_args[i].config = config;
-		thread_args[i].data = &data[i];
-		thread_args[i].dongle = dongle;
-		thread_args[i].id = i;
-		i++;
+		clean_all(data, NULL);
+		return (printf("clean and kill\n"), 1);
 	}
-
-	t_heap	*schead;
-	schead = NULL;
-	i = 0;
-
-	// pthread_create(&sheduler, NULL, sheduler_routine, &args);
-
-	while (i < config->number_of_coders)
-	{
-		t_heap *node;
-
-		node = create_node(i);
-		append_node(&schead, node);
-		thread_args[i].head_node = node;
-		if (pthread_create(&coder[i], NULL, ft_routine, &thread_args[i]) != 0)
-		{
-			printf("error creating coder %d\n", i);
-			config->all_is_ok = 0;
-		}
-		i++;
-	}
-	// printf("\033[0;31m#alert : finish creation\033[0m\n");
-	// print_heap(sched);
-	i = 0;
-	while (i < config->number_of_coders)
-	{
-		pthread_join(coder[i], NULL);
-		i++;
-	}
-	// pthread_join(&sheduler, NULL);
-
-
-	i = 0;
-	while (i < config->number_of_coders)
-	{
-		pthread_mutex_destroy(&dongle[i].lock);
-		i++;
-	}
-	i = 0;
-	while (i < config->number_of_coders)
-	{
-		pthread_mutex_destroy(&data[i].key);
-		i++;
-	}
-	free_heap(schead);
-	free(dongle);
-	free(coder);
-	free(data);
-	free(thread_args);
-	free(config);
-	return 0;
+	run(data, thread);
+	clean_all(data, thread);
+	return (0);
 }
