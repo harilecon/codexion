@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/10 09:51:21 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/11 19:39:17 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,11 +18,8 @@ static int	wait_turn(t_coderdata *data)
 
 	got = 0;
 	pthread_mutex_lock(&data->common->lock_queue);
-	if (!is_in_list(data->common->queue, data->id))
-	{
-		append_node(&data->common->queue, new_node(data->id));
-		pthread_cond_signal(&data->common->sheduler_cond);
-	}
+	request_dongles(data);
+	pthread_cond_signal(&data->common->sheduler_cond);
 	while (!data->allowed && ft_is_ok(data))
 		pthread_cond_wait(&data->common->coder_cond,
 			&data->common->lock_queue);
@@ -51,6 +48,8 @@ void	*routine(void *arg)
 	data = (t_coderdata *)arg;
 	if (data->config->number_coders == 1)
 		return (single_coder(data));
+	if (data->range % 2 == 0)
+		usleep(1000);
 	while (data->compile_finished < data->config->compiles_required)
 	{
 		if (!wait_turn(data))

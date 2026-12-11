@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/09 11:29:04 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/11 19:39:08 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,6 @@ static void	clean_all(t_coderdata *data, pthread_t *thread)
 	pthread_mutex_destroy(&data->common->lock_print);
 	pthread_cond_destroy(&data->common->coder_cond);
 	pthread_cond_destroy(&data->common->sheduler_cond);
-	free_node(&data->common->queue);
 	free(data->common->dongle);
 	free(data->common);
 	free(data->config);

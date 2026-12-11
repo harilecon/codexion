@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:21 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/11 13:17:12 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/11 19:39:03 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,8 @@ typedef struct s_dongle
 	int					used;
 	int					is_free;
 	unsigned long long	release_time;
+	int					queue[2];
+	int					size;
 	pthread_mutex_t		lock;
 }				t_dongle;
 
@@ -56,7 +58,6 @@ typedef struct s_common
 	int					who_s_turn;
 	unsigned long long	start_time;
 	t_dongle			*dongle;
-	t_node				*queue;
 }				t_common;
 
 typedef struct s_coderdata
@@ -93,7 +94,7 @@ void				move_nth_to_last(t_node **address, int n);
 t_coderdata			*set_value(t_coderdata *data, t_config *config);
 int					ft_is_ok(t_coderdata *data);
 void				ft_print(t_coderdata *data, char *msg);
-void				ft_burnout(t_coderdata *data);
+void				ft_burnout(t_coderdata *data, int id);
 void				ft_wake_all(t_coderdata *data);
 void				ft_sleep(t_coderdata *data, int duration);
 void				ft_compiling(t_coderdata *data);
@@ -105,4 +106,6 @@ void				*routine(void *arg);
 void				*sheduling(void *arg);
 void				check_burnout(t_coderdata *data);
 int					all_done(t_coderdata *data);
+void				request_dongles(t_coderdata *coder);
+int					can_grant(t_coderdata *data, int id);
 #endif

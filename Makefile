@@ -1,6 +1,6 @@
 CC = cc
 CFLAGS = -pthread -Wall -Wextra -Werror
-SRC = main.c init.c routine.c actions.c state.c sheduler.c monitor.c \
+SRC = main.c init.c routine.c actions.c state.c sheduler.c priority.c monitor.c \
 	parsing.c utils.c utils2.c utils3.c
 NAME = codexion
 ARGS ?=

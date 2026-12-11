@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/11 13:19:01 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/11 19:39:24 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,7 @@ void	ft_print(t_coderdata *data, char *msg)
 	pthread_mutex_unlock(&data->common->lock_print);
 }
 
-void	ft_burnout(t_coderdata *data)
+void	ft_burnout(t_coderdata *data, int id)
 {
 	unsigned long long	now;
 
@@ -44,7 +44,7 @@ void	ft_burnout(t_coderdata *data)
 	{
 		data->common->all_is_ok = 0;
 		now = get_time() - data->common->start_time;
-		printf("%llu %d burned out\n", now / 1000000ULL, data->range);
+		printf("%llu %d burned out\n", now / 1000000ULL, id + 1);
 	}
 	pthread_mutex_unlock(&data->common->lock_print);
 }
@@ -75,7 +75,7 @@ void	ft_sleep(t_coderdata *data, int duration)
 			+ (unsigned long long)data->config->time_burnout * 1000000ULL;
 		if (!data->is_compiling && !data->done && now > burnout)
 		{
-			ft_burnout(data);
+			ft_burnout(data, data->id);
 			ft_wake_all(data);
 		}
 	}

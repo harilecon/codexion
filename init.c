@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/10 09:32:41 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/11 19:39:05 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,13 +17,13 @@ static void	init_dongle(t_dongle *dongle, int i)
 	dongle->dongle_id = i;
 	dongle->is_free = 1;
 	dongle->used = 0;
+	dongle->size = 0;
 	dongle->release_time = 0ULL;
 	pthread_mutex_init(&dongle->lock, NULL);
 }
 
 static void	init_sync(t_common *common)
 {
-	common->queue = NULL;
 	common->all_is_ok = 1;
 	common->who_s_turn = -1;
 	common->start_time = get_time();

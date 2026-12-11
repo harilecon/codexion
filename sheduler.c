@@ -6,82 +6,52 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:45:27 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/11 13:56:19 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/11 19:39:22 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static int	dongle_ready(t_coderdata *data, int id)
+static int	all_queued(t_coderdata *data)
 {
-	t_dongle			*dongle;
-	unsigned long long	cooldown;
+	int	i;
+	int	total;
 
-	dongle = &data->common->dongle[id];
-	cooldown = (unsigned long long)data->config->dongle_cooldown * 1000000ULL;
-	if (!dongle->is_free)
-		return (0);
-	return (dongle->release_time == 0
-		|| get_time() >= dongle->release_time + cooldown);
-}
-
-static unsigned long long	deadline(t_coderdata *data, int id)
-{
-	if (ft_strcmp(data->config->scheduler, "fifo") == 0)
-		return (0);
-	return (data[id].start_compilation
-		+ (unsigned long long)data->config->time_burnout * 1000000ULL);
-}
-
-static int	pick_index(t_coderdata *data, int k)
-{
-	t_node	*node;
-	int		i;
-	int		best;
-	int		best_id;
-
-	best = -1;
-	best_id = -1;
 	i = 0;
-
-	if (k == 0)
-	{
-		while(len_node(data->common->queue) != data->config->number_coders)
-		{
-			pthread_cond_wait(&data->common->sheduler_cond, &data->common->lock_queue);
-		}
-	}
-	node = data->common->queue;
-
-	print_node(data->common->queue);
-	
-	
-	while (node)
-	{
-		if (dongle_ready(data, data[node->id].need_a)
-			&& dongle_ready(data, data[node->id].need_b)
-			&& (best < 0 || deadline(data, node->id) < deadline(data, best_id)))
-		{
-			best = i;
-			best_id = node->id;
-		}
-		node = node->next;
-		i++;
-	}
-	
-	return (best);
+	total = 0;
+	while (i < data->config->number_coders)
+		total += data->common->dongle[i++].size;
+	return (total == 2 * data->config->number_coders);
 }
 
-static void	grant(t_coderdata *data, int i)
+static void	pop_head(t_dongle *dongle)
 {
-	t_node	*node;
-	int		id;
-	// print_node(data->common->queue);
-	node = pop_n(&data->common->queue, i);
-	id = node->id;
-	free(node);
-	data->common->dongle[data[id].need_a].is_free = 0;
-	data->common->dongle[data[id].need_b].is_free = 0;
+	dongle->queue[0] = dongle->queue[1];
+	dongle->size--;
+	dongle->is_free = 0;
+}
+
+static int	pick_coder(t_coderdata *data, int k)
+{
+	int	id;
+
+	while (k == 0 && ft_is_ok(data) && !all_queued(data))
+		pthread_cond_wait(&data->common->sheduler_cond,
+			&data->common->lock_queue);
+	id = 0;
+	while (id < data->config->number_coders)
+	{
+		if (can_grant(data, id))
+			return (id);
+		id++;
+	}
+	return (-1);
+}
+
+static void	grant(t_coderdata *data, int id)
+{
+	pop_head(&data->common->dongle[data[id].need_a]);
+	pop_head(&data->common->dongle[data[id].need_b]);
 	data->common->who_s_turn = id;
 	data[id].allowed = 1;
 	pthread_cond_broadcast(&data->common->coder_cond);
@@ -102,21 +72,18 @@ void	*sheduling(void *arg)
 	while (ft_is_ok(data) && !all_done(data))
 	{
 		check_burnout(data);
-		i = pick_index(data, k);
-
-
-		if (i != -1)
-			printf("\033[033m%d\n\033[0m", i);
-
+		i = pick_coder(data, k);
 		if (i >= 0 && ft_is_ok(data))
+		{
 			grant(data, i);
+		}
 		else
 		{
 			pthread_mutex_unlock(&data->common->lock_queue);
-			usleep(2000);
+			usleep(200);
 			pthread_mutex_lock(&data->common->lock_queue);
 		}
-	k++;
+		k++;
 	}
 	pthread_mutex_unlock(&data->common->lock_queue);
 	return (NULL);
