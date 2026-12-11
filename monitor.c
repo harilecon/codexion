@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:45:27 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/10 08:00:50 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/11 13:17:27 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ void	check_burnout(t_coderdata *data)
 		if (!data[i].is_compiling && !data[i].done
 			&& now > data[i].start_compilation + limit)
 		{
-			ft_burnout(data, i);
+			ft_burnout(data);
 			pthread_cond_broadcast(&data->common->coder_cond);
 			return ;
 		}

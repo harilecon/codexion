@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:45:27 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/10 10:14:57 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/11 13:56:19 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,6 +52,10 @@ static int	pick_index(t_coderdata *data, int k)
 		}
 	}
 	node = data->common->queue;
+
+	print_node(data->common->queue);
+	
+	
 	while (node)
 	{
 		if (dongle_ready(data, data[node->id].need_a)
@@ -64,6 +68,7 @@ static int	pick_index(t_coderdata *data, int k)
 		node = node->next;
 		i++;
 	}
+	
 	return (best);
 }
 
@@ -71,7 +76,7 @@ static void	grant(t_coderdata *data, int i)
 {
 	t_node	*node;
 	int		id;
-	print_node(data->common->queue);
+	// print_node(data->common->queue);
 	node = pop_n(&data->common->queue, i);
 	id = node->id;
 	free(node);
@@ -98,12 +103,17 @@ void	*sheduling(void *arg)
 	{
 		check_burnout(data);
 		i = pick_index(data, k);
+
+
+		if (i != -1)
+			printf("\033[033m%d\n\033[0m", i);
+
 		if (i >= 0 && ft_is_ok(data))
 			grant(data, i);
 		else
 		{
 			pthread_mutex_unlock(&data->common->lock_queue);
-			usleep(200);
+			usleep(2000);
 			pthread_mutex_lock(&data->common->lock_queue);
 		}
 	k++;
