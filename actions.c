@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/11 19:38:58 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/13 15:20:12 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ void	ft_take_dongle(t_coderdata *data)
 	pthread_mutex_lock(&dongle[second].lock);
 	ft_print(data, "has taken a dongle");
 	data->is_compiling = 1;
-	data->start_compilation = get_time();
+	// data->start_compilation = get_time();
 	data->common->who_s_turn = -1;
 	pthread_cond_signal(&data->common->sheduler_cond);
 }
@@ -59,6 +59,7 @@ void	ft_release_dongle(t_coderdata *data)
 	dongle[data->need_a].is_free = 1;
 	dongle[data->need_b].is_free = 1;
 	data->is_compiling = 0;
+	data->start_compilation = now;
 	data->compile_finished++;
 	if (data->compile_finished >= data->config->compiles_required)
 		data->done = 1;
