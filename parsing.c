@@ -6,53 +6,34 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:34 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/14 11:44:47 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:03:33 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
 
-void	ft_bzero(void *s, size_t n)
-{
-	unsigned char	*p;
-	size_t			i;
-
-	i = 0;
-	p = s;
-	while (i < n)
-	{
-		p[i] = 0;
-		i++;
-	}
-}
-
-
-
-void	*ft_calloc(size_t nmemb, size_t size)
-{
-	void	*ptr;
-
-	if ((size) && (nmemb > __SIZE_MAX__ / size))
-		return (NULL);
-	ptr = malloc(nmemb * size);
-	if (!ptr)
-		return (NULL);
-	ft_bzero(ptr, nmemb * size);
-	return (ptr);
-}
-
-
 int	int_validator(char *s)
 {
 	int	len;
+	int	i;
 
-	if (!ft_isdigit(s))
+	i = 0;
+	while(s[i] == ' ')
+		i++;
+
+	if(s[i] == '+')
+		i++;
+	
+	while(s[i] == '0')
+		i++;
+
+	if (!ft_isdigit(s + i))
 		return (-1);
-	len = ft_strlen(s);
+	len = ft_strlen(s + i);
 	if (len > 10)
 		return (-1);
-	if (len == 10 && ft_strcmp(s, "2147483647") > 0)
+	if (len == 10 && ft_strcmp(s + i, "2147483647") > 0)
 		return (-1);
 	return (1);
 }
@@ -61,6 +42,7 @@ static int	fill_config(t_config *config, char **argv)
 {
 	int	*value[7];
 	int	i;
+	int	k;
 
 	value[0] = &config->number_coders;
 	value[1] = &config->time_burnout;
@@ -70,11 +52,25 @@ static int	fill_config(t_config *config, char **argv)
 	value[5] = &config->compiles_required;
 	value[6] = &config->dongle_cooldown;
 	i = 0;
+	k = 0;
 	while (i < 7)
 	{
 		if (int_validator(argv[i + 1]) < 0)
 			return (0);
-		*value[i] = atoi(argv[i + 1]);
+		k = 0;
+
+		while(argv[i + 1][k] == ' ')
+			k++;
+
+		if (argv[i + 1][k] == '+')
+			k++;
+		while(argv[i + 1][k] == '0')
+			k++;
+
+		if (argv[i + 1] + k)
+			*value[i] = atoi(argv[i + 1] + k);
+		else
+			*value[i] = 0;
 		i++;
 	}
 	return (config->number_coders > 0);
@@ -103,7 +99,7 @@ t_config	*validate_input(int argc, char **argv)
 			"[fifo | edf]\n");
 		return (NULL);
 	}
-	config = ft_calloc(1, sizeof(t_config));
+	config = malloc(sizeof(t_config));
 	if (!config)
 		return (NULL);
 	if (!fill_config(config, argv) || !set_scheduler(config, argv[8]))

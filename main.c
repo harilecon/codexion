@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/11 19:39:08 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:01:33 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,10 @@ int	main(int argc, char **argv)
 	data = NULL;
 	config = validate_input(argc, argv);
 	if (!config)
-		return (printf("error creating data\n"), 1);
+		return (printf("./codexion {number_of_coders} {time_to_burnout} "
+			"{time_to_compile} {time_to_debug} {time_to_refactor} "
+			"{number_of_compiles_required} {dongle_cooldown} "
+			"[fifo | edf]\n"));
 	data = set_value(data, config);
 	if (!data)
 	{
