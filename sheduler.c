@@ -6,12 +6,11 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:45:27 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/14 11:43:46 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:40:13 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-
 
 static int	all_queued(t_coderdata *data)
 {
@@ -21,7 +20,10 @@ static int	all_queued(t_coderdata *data)
 	i = 0;
 	total = 0;
 	while (i < data->config->number_coders)
-		total += data->common->dongle[i++].size;
+	{
+		total += data->common->dongle[i].size;
+		i++;
+	}
 	return (total == 2 * data->config->number_coders);
 }
 

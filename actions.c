@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/29 08:25:44 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/13 15:20:12 by tsitoand         ###   ########.fr       */
+/*   Created: 2026/12/14 13:28:54 by tsitoand          #+#    #+#             */
+/*   Updated: 2026/12/14 13:32:30 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,6 @@ void	ft_take_dongle(t_coderdata *data)
 	pthread_mutex_lock(&dongle[second].lock);
 	ft_print(data, "has taken a dongle");
 	data->is_compiling = 1;
-	// data->start_compilation = get_time();
 	data->common->who_s_turn = -1;
 	pthread_cond_signal(&data->common->sheduler_cond);
 }

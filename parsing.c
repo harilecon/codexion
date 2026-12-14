@@ -6,28 +6,32 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:34 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/14 13:03:33 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:39:10 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+static int	skip(char *s)
+{
+	int	i;
+
+	i = 0;
+	while (s[i] == ' ')
+		i++;
+	if (s[i] == '+')
+		i++;
+	while (s[i] == '0')
+		i++;
+	return (i);
+}
 
 int	int_validator(char *s)
 {
 	int	len;
 	int	i;
 
-	i = 0;
-	while(s[i] == ' ')
-		i++;
-
-	if(s[i] == '+')
-		i++;
-	
-	while(s[i] == '0')
-		i++;
-
+	i = skip(s);
 	if (!ft_isdigit(s + i))
 		return (-1);
 	len = ft_strlen(s + i);
@@ -57,16 +61,7 @@ static int	fill_config(t_config *config, char **argv)
 	{
 		if (int_validator(argv[i + 1]) < 0)
 			return (0);
-		k = 0;
-
-		while(argv[i + 1][k] == ' ')
-			k++;
-
-		if (argv[i + 1][k] == '+')
-			k++;
-		while(argv[i + 1][k] == '0')
-			k++;
-
+		k = skip(argv[i + 1]);
 		if (argv[i + 1] + k)
 			*value[i] = atoi(argv[i + 1] + k);
 		else
