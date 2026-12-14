@@ -6,11 +6,42 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:34 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/11 19:39:14 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/14 11:44:47 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+
+void	ft_bzero(void *s, size_t n)
+{
+	unsigned char	*p;
+	size_t			i;
+
+	i = 0;
+	p = s;
+	while (i < n)
+	{
+		p[i] = 0;
+		i++;
+	}
+}
+
+
+
+void	*ft_calloc(size_t nmemb, size_t size)
+{
+	void	*ptr;
+
+	if ((size) && (nmemb > __SIZE_MAX__ / size))
+		return (NULL);
+	ptr = malloc(nmemb * size);
+	if (!ptr)
+		return (NULL);
+	ft_bzero(ptr, nmemb * size);
+	return (ptr);
+}
+
 
 int	int_validator(char *s)
 {
@@ -72,7 +103,7 @@ t_config	*validate_input(int argc, char **argv)
 			"[fifo | edf]\n");
 		return (NULL);
 	}
-	config = calloc(1, sizeof(t_config));
+	config = ft_calloc(1, sizeof(t_config));
 	if (!config)
 		return (NULL);
 	if (!fill_config(config, argv) || !set_scheduler(config, argv[8]))
