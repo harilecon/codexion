@@ -59,6 +59,7 @@ void	ft_release_dongle(t_coderdata *data)
 	dongle[data->need_a].is_free = 1;
 	dongle[data->need_b].is_free = 1;
 	data->is_compiling = 0;
+	data->start_compilation = now;
 	data->compile_finished++;
 	if (data->compile_finished >= data->config->compiles_required)
 		data->done = 1;

@@ -33,16 +33,38 @@ static void	clean_all(t_coderdata *data, pthread_t *thread)
 	free(thread);
 }
 
-static void	run(t_coderdata *data, pthread_t *thread)
+static int	run(t_coderdata *data, pthread_t *thread)
 {
 	pthread_t	sheduler;
 	int			i;
+	int			created;
 
-	pthread_create(&sheduler, NULL, sheduling, data);
+	if (pthread_create(&sheduler, NULL, sheduling, data) != 0)
+		return (printf("error creating scheduler thread\n"), 1);
 	i = 0;
+	created = 0;
 	while (i < data->config->number_coders)
 	{
-		pthread_create(&thread[i], NULL, routine, &data[i]);
+		if (pthread_create(&thread[i], NULL, routine, &data[i]) != 0)
+		{
+			pthread_mutex_lock(&data->common->lock_print);
+			data->common->all_is_ok = 0;
+			pthread_mutex_unlock(&data->common->lock_print);
+			pthread_mutex_lock(&data->common->lock_queue);
+			pthread_cond_broadcast(&data->common->coder_cond);
+			pthread_cond_broadcast(&data->common->sheduler_cond);
+			pthread_mutex_unlock(&data->common->lock_queue);
+			printf("error creating coder thread\n");
+			i = 0;
+			while (i < created)
+			{
+				pthread_join(thread[i], NULL);
+				i++;
+			}
+			pthread_join(sheduler, NULL);
+			return (1);
+		}
+		created++;
 		i++;
 	}
 	i = 0;
@@ -52,14 +74,16 @@ static void	run(t_coderdata *data, pthread_t *thread)
 		i++;
 	}
 	pthread_join(sheduler, NULL);
+	return (0);
 }
 
 static int	msg(void)
 {
-	return (printf("./codexion {number_of_coders} {time_to_burnout} "
+	printf("./codexion {number_of_coders} {time_to_burnout} "
 			"{time_to_compile} {time_to_debug} {time_to_refactor} "
 			"{number_of_compiles_required} {dongle_cooldown} "
-			"[fifo | edf]\n"));
+			"[fifo | edf]\n");
+	return (1);
 }
 
 int	main(int argc, char **argv)
@@ -84,7 +108,11 @@ int	main(int argc, char **argv)
 		clean_all(data, NULL);
 		return (printf("clean and kill\n"), 1);
 	}
-	run(data, thread);
+	if (run(data, thread) != 0)
+	{
+		clean_all(data, thread);
+		return (1);
+	}
 	clean_all(data, thread);
 	return (0);
 }

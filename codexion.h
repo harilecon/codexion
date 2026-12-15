@@ -17,6 +17,7 @@
 # include <unistd.h>
 # include <stdlib.h>
 # include <pthread.h>
+# include <stdint.h>
 
 typedef struct s_dongle
 {

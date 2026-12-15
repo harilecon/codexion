@@ -75,12 +75,25 @@ t_coderdata	*set_value(t_coderdata *data, t_config *config)
 	t_common	*common;
 	int			i;
 
+	if ((size_t)config->number_coders > SIZE_MAX / sizeof(t_dongle)
+		|| (size_t)config->number_coders > SIZE_MAX / sizeof(t_coderdata))
+		return (NULL);
 	common = init_common(config);
 	if (!common)
 		return (NULL);
 	data = malloc(sizeof(t_coderdata) * config->number_coders);
 	if (!data)
 	{
+		i = 0;
+		while (i < config->number_coders)
+		{
+			pthread_mutex_destroy(&common->dongle[i].lock);
+			i++;
+		}
+		pthread_mutex_destroy(&common->lock_queue);
+		pthread_mutex_destroy(&common->lock_print);
+		pthread_cond_destroy(&common->coder_cond);
+		pthread_cond_destroy(&common->sheduler_cond);
 		free(common->dongle);
 		free(common);
 		return (NULL);
