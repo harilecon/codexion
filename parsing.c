@@ -6,13 +6,13 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:34 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/14 13:39:10 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/15 07:46:38 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static int	skip(char *s)
+int	skip(char *s)
 {
 	int	i;
 
@@ -32,6 +32,11 @@ int	int_validator(char *s)
 	int	i;
 
 	i = skip(s);
+	if (i > 0 && s[i] == '\0')
+	{
+		i--;
+		s[i] = '0';
+	}
 	if (!ft_isdigit(s + i))
 		return (-1);
 	len = ft_strlen(s + i);
@@ -40,35 +45,6 @@ int	int_validator(char *s)
 	if (len == 10 && ft_strcmp(s + i, "2147483647") > 0)
 		return (-1);
 	return (1);
-}
-
-static int	fill_config(t_config *config, char **argv)
-{
-	int	*value[7];
-	int	i;
-	int	k;
-
-	value[0] = &config->number_coders;
-	value[1] = &config->time_burnout;
-	value[2] = &config->time_compile;
-	value[3] = &config->time_debug;
-	value[4] = &config->time_refactor;
-	value[5] = &config->compiles_required;
-	value[6] = &config->dongle_cooldown;
-	i = 0;
-	k = 0;
-	while (i < 7)
-	{
-		if (int_validator(argv[i + 1]) < 0)
-			return (0);
-		k = skip(argv[i + 1]);
-		if (argv[i + 1] + k)
-			*value[i] = atoi(argv[i + 1] + k);
-		else
-			*value[i] = 0;
-		i++;
-	}
-	return (config->number_coders > 0);
 }
 
 static int	set_scheduler(t_config *config, char *s)
