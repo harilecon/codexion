@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:21 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/15 07:56:38 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/15 07:58:41 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,14 +77,18 @@ typedef struct s_coderdata
 int					ft_strlen(char *s);
 int					ft_isdigit(char *s);
 int					ft_strcmp(char *s1, char *s2);
-unsigned long long	get_time(void);
-void				ft_usleep(unsigned long long remaining);
 int					int_validator(char *s);
+int					all_done(t_coderdata *data);
+int					ft_is_ok(t_coderdata *data);
+int					fill_config(t_config *config, char **argv);
+int					skip(char *s);
+int					can_grant(t_coderdata *data, int id);
+t_coderdata			*set_value(t_coderdata *data, t_config *config);
 t_config			*validate_input(int argc, char **argv);
 t_node				*append_node(t_node **address, t_node *new);
 t_node				*pop_n(t_node **address, int n);
-t_coderdata			*set_value(t_coderdata *data, t_config *config);
-int					ft_is_ok(t_coderdata *data);
+unsigned long long	get_time(void);
+void				ft_usleep(unsigned long long remaining);
 void				ft_print(t_coderdata *data, char *msg);
 void				ft_burnout(t_coderdata *data, int id);
 void				ft_sleep(t_coderdata *data, int duration);
@@ -96,9 +100,5 @@ void				ft_refactoring(t_coderdata *data);
 void				*routine(void *arg);
 void				*sheduling(void *arg);
 void				check_burnout(t_coderdata *data);
-int					all_done(t_coderdata *data);
 void				request_dongles(t_coderdata *coder);
-int					fill_config(t_config *config, char **argv);
-int					skip(char *s);
-int					can_grant(t_coderdata *data, int id);
 #endif
