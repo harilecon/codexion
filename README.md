@@ -27,7 +27,6 @@ List of target available
 
 * `fclean`: remove object file and final binary file
 
-* `leak`: look
 
 * `re`: remove object file and binary file and recreate it
 
@@ -62,44 +61,19 @@ out.
 when multiple coders request them.
 The value must be exactly one of: `fifo` or `edf`
 
-```mermaid
-flowchart TB
-  M[main] --> V[validate_input]
-  V --> S[set_value]
-  S --> T[création des threads]
-  T --> CT
-  T --> ST
-
-  subgraph CT["Thread de chaque coder"]
-    A[request_dongles] --> B[wait_turn]
-    B --> C[ft_take_dongle]
-    C --> D[ft_compiling]
-    D --> E[ft_release_dongle]
-    E --> F[debug et refactor]
-    F -->|compilations restantes| A
-    F -->|terminé| Z[fin du thread]
-  end
-
-  subgraph ST["Thread scheduler"]
-    P[pick_coder] -->|trouvé| G[grant]
-    P -->|personne| W[usleep 200]
-    G --> H[attend who_s_turn = -1]
-    H --> K[check_burnout]
-    W --> K
-    K --> P
-    K -->|burnout ou all_done| X[fin]
-  end
-
-  A -.->|sheduler_cond| P
-  G -.->|coder_cond| B
-  C -.->|who_s_turn = -1| H
-```
-
 
 ## Resources
+[pthread manual](https://man7.org/linux/man-pages/man7/pthreads.7.html)
+
+youtube video
+
+[geeksforgeeks](https://www.geeksforgeeks.org/operating-systems/dining-philosopher-problem-using-semaphores/): Dining Philosopher Solution using Semaphores
+
 
 * ## use of ai
-
+* filter all information and advising
+* helped on debugging
+* helped on verification for this README.md
 ## Blocking cases handled
 
 **Deadlock prevention (Coffman's conditions).** Mutual exclusion and
