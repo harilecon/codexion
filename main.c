@@ -40,7 +40,7 @@ static int	run(t_coderdata *data, pthread_t *thread)
 	int			created;
 
 	if (pthread_create(&sheduler, NULL, sheduling, data) != 0)
-		return (printf("error creating scheduler thread\n"), 1);
+		return (fprintf(stderr, "Error: cannot create scheduler thread.\n"), 1);
 	i = 0;
 	created = 0;
 	while (i < data->config->number_coders)
@@ -54,7 +54,7 @@ static int	run(t_coderdata *data, pthread_t *thread)
 			pthread_cond_broadcast(&data->common->coder_cond);
 			pthread_cond_broadcast(&data->common->sheduler_cond);
 			pthread_mutex_unlock(&data->common->lock_queue);
-			printf("error creating coder thread\n");
+			fprintf(stderr, "Error: cannot create coder thread.\n");
 			i = 0;
 			while (i < created)
 			{
@@ -79,7 +79,8 @@ static int	run(t_coderdata *data, pthread_t *thread)
 
 static int	msg(void)
 {
-	printf("./codexion {number_of_coders} {time_to_burnout} "
+	fprintf(stderr, "Error: invalid arguments.\n");
+	fprintf(stderr, "Usage: ./codexion {number_of_coders} {time_to_burnout} "
 			"{time_to_compile} {time_to_debug} {time_to_refactor} "
 			"{number_of_compiles_required} {dongle_cooldown} "
 			"[fifo | edf]\n");
@@ -100,13 +101,13 @@ int	main(int argc, char **argv)
 	if (!data)
 	{
 		free(config);
-		return (printf("error initialisation data\n"), 1);
+		return (fprintf(stderr, "Error: cannot initialize simulation data.\n"), 1);
 	}
 	thread = malloc(sizeof(pthread_t) * config->number_coders);
 	if (!thread)
 	{
 		clean_all(data, NULL);
-		return (printf("clean and kill\n"), 1);
+		return (fprintf(stderr, "Error: cannot allocate thread handles.\n"), 1);
 	}
 	if (run(data, thread) != 0)
 	{

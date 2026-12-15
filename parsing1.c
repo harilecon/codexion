@@ -23,8 +23,10 @@ static int	while_loop(char **argv, int **value)
 	{
 		if (int_validator(argv[i + 1]) < 0)
 			return (0);
+		errno = 0;
 		number = strtol(argv[i + 1] + skip(argv[i + 1]), &end, 10);
-		if (*end != '\0')
+		if (errno != 0 || end == argv[i + 1] + skip(argv[i + 1])
+			|| *end != '\0' || number < 0 || number > INT_MAX)
 			return (0);
 		*value[i] = (int)number;
 		i++;

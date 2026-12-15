@@ -21,28 +21,30 @@ int	skip(char *s)
 		i++;
 	if (s[i] == '+')
 		i++;
-	while (s[i] == '0')
-		i++;
 	return (i);
 }
 
 int	int_validator(char *s)
 {
-	int	len;
 	int	i;
+	unsigned long	number;
 
+	if (!s)
+		return (-1);
 	i = skip(s);
-	if (i > 0 && s[i] == '\0')
+	if (!s[i])
+		return (-1);
+	number = 0;
+	while (s[i])
 	{
-		i--;
-		s[i] = '0';
+		if (!ft_isdigit(s + i))
+			return (-1);
+		number = number * 10 + (unsigned long)(s[i] - '0');
+		if (number > INT_MAX)
+			return (-1);
+		i++;
 	}
-	if (!ft_isdigit(s + i))
-		return (-1);
-	len = ft_strlen(s + i);
-	if (len > 10)
-		return (-1);
-	if (len == 10 && ft_strcmp(s + i, "2147483647") > 0)
+	if (i == 0)
 		return (-1);
 	return (1);
 }

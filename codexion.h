@@ -18,6 +18,8 @@
 # include <stdlib.h>
 # include <pthread.h>
 # include <stdint.h>
+# include <errno.h>
+# include <limits.h>
 
 typedef struct s_dongle
 {
