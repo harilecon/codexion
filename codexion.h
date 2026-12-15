@@ -17,6 +17,8 @@
 # include <unistd.h>
 # include <stdlib.h>
 # include <pthread.h>
+# include <stdint.h>
+# include <limits.h>
 
 typedef struct s_dongle
 {
@@ -87,6 +89,7 @@ t_coderdata			*set_value(t_coderdata *data, t_config *config);
 t_config			*validate_input(int argc, char **argv);
 t_node				*append_node(t_node **address, t_node *new);
 t_node				*pop_n(t_node **address, int n);
+void				destroy_common(t_common *common, int count);
 unsigned long long	get_time(void);
 void				ft_usleep(unsigned long long remaining);
 void				ft_print(t_coderdata *data, char *msg);
@@ -98,6 +101,10 @@ void				ft_release_dongle(t_coderdata *data);
 void				ft_debugging(t_coderdata *data);
 void				ft_refactoring(t_coderdata *data);
 void				*routine(void *arg);
+int					start_coders(t_coderdata *data, pthread_t *thread,
+						int *created);
+void				stop_threads(t_coderdata *data, pthread_t *thread,
+						int created, pthread_t scheduler);
 void				*sheduling(void *arg);
 void				check_burnout(t_coderdata *data);
 void				request_dongles(t_coderdata *coder);

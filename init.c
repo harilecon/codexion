@@ -75,14 +75,16 @@ t_coderdata	*set_value(t_coderdata *data, t_config *config)
 	t_common	*common;
 	int			i;
 
+	if ((size_t)config->number_coders > SIZE_MAX / sizeof(t_dongle)
+		|| (size_t)config->number_coders > SIZE_MAX / sizeof(t_coderdata))
+		return (NULL);
 	common = init_common(config);
 	if (!common)
 		return (NULL);
 	data = malloc(sizeof(t_coderdata) * config->number_coders);
 	if (!data)
 	{
-		free(common->dongle);
-		free(common);
+		destroy_common(common, config->number_coders);
 		return (NULL);
 	}
 	i = 0;

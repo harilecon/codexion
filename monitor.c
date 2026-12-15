@@ -24,7 +24,7 @@ void	check_burnout(t_coderdata *data)
 	while (i < data->config->number_coders)
 	{
 		if (!data[i].is_compiling && !data[i].done
-			&& now > data[i].start_compilation + (limit + 1000000ULL))
+			&& now > data[i].start_compilation + limit)
 		{
 			ft_burnout(data, i);
 			pthread_cond_broadcast(&data->common->coder_cond);
