@@ -84,18 +84,7 @@ t_coderdata	*set_value(t_coderdata *data, t_config *config)
 	data = malloc(sizeof(t_coderdata) * config->number_coders);
 	if (!data)
 	{
-		i = 0;
-		while (i < config->number_coders)
-		{
-			pthread_mutex_destroy(&common->dongle[i].lock);
-			i++;
-		}
-		pthread_mutex_destroy(&common->lock_queue);
-		pthread_mutex_destroy(&common->lock_print);
-		pthread_cond_destroy(&common->coder_cond);
-		pthread_cond_destroy(&common->sheduler_cond);
-		free(common->dongle);
-		free(common);
+		destroy_common(common, config->number_coders);
 		return (NULL);
 	}
 	i = 0;

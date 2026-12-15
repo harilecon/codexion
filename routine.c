@@ -61,3 +61,40 @@ void	*routine(void *arg)
 	}
 	return (NULL);
 }
+
+int	start_coders(t_coderdata *data, pthread_t *thread, int *created)
+{
+	int	i;
+
+	i = 0;
+	*created = 0;
+	while (i < data->config->number_coders)
+	{
+		if (pthread_create(&thread[i], NULL, routine, &data[i]) != 0)
+		{
+			fprintf(stderr, "Error: cannot create coder thread.\n");
+			return (0);
+		}
+		(*created)++;
+		i++;
+	}
+	return (1);
+}
+
+void	stop_threads(t_coderdata *data, pthread_t *thread, int created,
+		pthread_t scheduler)
+{
+	int	i;
+
+	i = 0;
+	pthread_mutex_lock(&data->common->lock_print);
+	data->common->all_is_ok = 0;
+	pthread_mutex_unlock(&data->common->lock_print);
+	pthread_mutex_lock(&data->common->lock_queue);
+	pthread_cond_broadcast(&data->common->coder_cond);
+	pthread_cond_broadcast(&data->common->sheduler_cond);
+	pthread_mutex_unlock(&data->common->lock_queue);
+	while (i < created)
+		pthread_join(thread[i++], NULL);
+	pthread_join(scheduler, NULL);
+}

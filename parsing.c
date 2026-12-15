@@ -26,7 +26,7 @@ int	skip(char *s)
 
 int	int_validator(char *s)
 {
-	int	i;
+	int				i;
 	unsigned long	number;
 
 	if (!s)
