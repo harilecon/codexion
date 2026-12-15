@@ -15,20 +15,13 @@
 static int	while_loop(char **argv, int **value)
 {
 	int	i;
-	char	*end;
-	long	number;
 
 	i = 0;
 	while (i < 7)
 	{
 		if (int_validator(argv[i + 1]) < 0)
 			return (0);
-		errno = 0;
-		number = strtol(argv[i + 1] + skip(argv[i + 1]), &end, 10);
-		if (errno != 0 || end == argv[i + 1] + skip(argv[i + 1])
-			|| *end != '\0' || number < 0 || number > INT_MAX)
-			return (0);
-		*value[i] = (int)number;
+		*value[i] = atoi(argv[i + 1] + skip(argv[i + 1]));
 		i++;
 	}
 	return (1);
