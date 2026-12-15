@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:34 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/15 07:46:38 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/15 14:54:20 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,10 +64,6 @@ t_config	*validate_input(int argc, char **argv)
 
 	if (argc != 9)
 	{
-		printf("./codexion {number_of_coders} {time_to_burnout} "
-			"{time_to_compile} {time_to_debug} {time_to_refactor} "
-			"{number_of_compiles_required} {dongle_cooldown} "
-			"[fifo | edf]\n");
 		return (NULL);
 	}
 	config = malloc(sizeof(t_config));
