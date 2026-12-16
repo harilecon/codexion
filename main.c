@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:26 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/14 13:35:46 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/16 09:33:19 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,10 +56,11 @@ static void	run(t_coderdata *data, pthread_t *thread)
 
 static int	msg(void)
 {
-	return (printf("./codexion {number_of_coders} {time_to_burnout} "
-			"{time_to_compile} {time_to_debug} {time_to_refactor} "
-			"{number_of_compiles_required} {dongle_cooldown} "
-			"[fifo | edf]\n"));
+	printf("./codexion {number_of_coders} {time_to_burnout} "
+		"{time_to_compile} {time_to_debug} {time_to_refactor} "
+		"{number_of_compiles_required} {dongle_cooldown} "
+		"[fifo | edf]\n");
+	return (-1);
 }
 
 int	main(int argc, char **argv)
@@ -82,7 +83,7 @@ int	main(int argc, char **argv)
 	if (!thread)
 	{
 		clean_all(data, NULL);
-		return (printf("clean and kill\n"), 1);
+		return (printf("error creating thread\n"), 1);
 	}
 	run(data, thread);
 	clean_all(data, thread);

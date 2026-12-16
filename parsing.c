@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 08:25:34 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/15 07:46:38 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/16 09:07:28 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,11 @@ static int	set_scheduler(t_config *config, char *s)
 	else if (ft_strcmp(s, "edf") == 0)
 		config->scheduler = "edf";
 	else
+	{
+		printf("codexion: sheduler invalid choose \
+between \"fifo\" or \"edf\"\n");
 		return (0);
+	}
 	return (1);
 }
 
@@ -64,10 +68,7 @@ t_config	*validate_input(int argc, char **argv)
 
 	if (argc != 9)
 	{
-		printf("./codexion {number_of_coders} {time_to_burnout} "
-			"{time_to_compile} {time_to_debug} {time_to_refactor} "
-			"{number_of_compiles_required} {dongle_cooldown} "
-			"[fifo | edf]\n");
+		printf("codexion:number off parameter invalid\n");
 		return (NULL);
 	}
 	config = malloc(sizeof(t_config));
