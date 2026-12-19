@@ -6,12 +6,6 @@ NAME = codexion
 ARGS ?=
 OBJ = $(SRC:.c=.o)
 
-run: $(NAME)
-	./$(NAME) $(ARGS)
-
-leak: all
-	valgrind --leak-check=full ./$(NAME) $(ARGS)
-
 all: $(NAME)
 
 install: $(NAME)

@@ -55,18 +55,3 @@ t_node	*pop_n(t_node **address, int n)
 	target->next = NULL;
 	return (target);
 }
-
-void	destroy_common(t_common *common, int count)
-{
-	int	i;
-
-	i = 0;
-	while (i < count)
-		pthread_mutex_destroy(&common->dongle[i++].lock);
-	pthread_mutex_destroy(&common->lock_queue);
-	pthread_mutex_destroy(&common->lock_print);
-	pthread_cond_destroy(&common->coder_cond);
-	pthread_cond_destroy(&common->sheduler_cond);
-	free(common->dongle);
-	free(common);
-}

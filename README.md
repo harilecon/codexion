@@ -2,6 +2,7 @@
 
 # Codexion
 
+## Description
 
 Master concurrent programming in C through an intense simulation where coders race against burnout while competing for scarce USB dongles. Implement POSIX threads, mutexes, condition variables, and sophisticated scheduling algorithms (FIFO/EDF) to orchestrate resource sharing, prevent deadlocks, and ensure fair access—all while keeping your coders productive before the deadline strikes.
 
@@ -9,7 +10,7 @@ Master concurrent programming in C through an intense simulation where coders ra
 
 Clone the repository using on your computeur
 ```shell
-git clone <link>
+git clone git@vogsphere.42antananarivo.mg:vogsphere/intra-uuid-df56ab61-9b5a-4ab1-954d-1d86f9733274-7715212-tsitoand
 ```
 ### How to run it
 

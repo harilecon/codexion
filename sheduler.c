@@ -6,7 +6,7 @@
 /*   By: tsitoand <tsitoand@student.42antananari    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:45:27 by tsitoand          #+#    #+#             */
-/*   Updated: 2026/12/14 13:40:13 by tsitoand         ###   ########.fr       */
+/*   Updated: 2026/12/19 09:13:53 by tsitoand         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,6 +42,8 @@ static int	pick_coder(t_coderdata *data, int k)
 		pthread_cond_wait(&data->common->sheduler_cond,
 			&data->common->lock_queue);
 	id = 0;
+	if (k == 0)
+		data->common->start_time = get_time();
 	while (id < data->config->number_coders)
 	{
 		if (can_grant(data, id))
