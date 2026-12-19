@@ -1,10 +1,16 @@
-*This project has been created as part of the 42 curriculum by **tsitoand***
+*This project has been created as part of the 42 curriculum by tsitoand*.
 
 # Codexion
 
 ## Description
 
-Master concurrent programming in C through an intense simulation where coders race against burnout while competing for scarce USB dongles. Implement POSIX threads, mutexes, condition variables, and sophisticated scheduling algorithms (FIFO/EDF) to orchestrate resource sharing, prevent deadlocks, and ensure fair access—all while keeping your coders productive before the deadline strikes.
+Master concurrent programming in C through an intense simulation where coders race against burnout while competing for limited USB dongles.
+
+Build a multithreaded scheduling system using POSIX threads, mutexes, and condition variables to coordinate competing coders and manage shared resources efficiently.
+
+Implement and compare advanced scheduling algorithms, including FIFO (First-In, First-Out) and EDF (Earliest Deadline First), while tackling real-world concurrency challenges such as resource contention, race conditions, deadlocks, synchronization, and fair resource allocation.
+
+Every decision matters: manage dongle availability, cooldown periods, and coder deadlines to maximize productivity and prevent burnout.
 
 ## Instructions
 
